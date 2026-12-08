@@ -25,6 +25,8 @@ html.translated-ltr body{overflow-wrap:break-word}
 html.translated-ltr body :not(pre):not(code){white-space:normal!important}
 /* ยกเว้น: เมนู/ปุ่มคงบรรทัดเดียว (จอคอม "Track your job" เคยตัด 3 บรรทัด) · Google ห่อคำแปลด้วย <font> จึงต้องรวมลูกด้วย · ต้องอยู่หลังกฎบน */
 html.translated-ltr body nav a,html.translated-ltr body nav a *,html.translated-ltr body .btn,html.translated-ltr body .btn *,html.translated-ltr body .njl-btn *,html.translated-ltr body .logos-track{white-space:nowrap!important}
+/* 3.7.14 · จอมือถือ: ปุ่มที่ข้อความแปลยาว (ช่างรังวัด.com "Submit a request for an officer…" กว้าง 404 ในจอ 375) ต้องตัดบรรทัดได้ — ไม่งั้นดันฟอร์มทั้งช่องล้นขอบขวา · ต้องอยู่หลังกฎบน */
+@media (max-width:600px){html.translated-ltr body .btn,html.translated-ltr body .btn *{white-space:normal!important}html.translated-ltr body .btn{text-align:center;padding-top:10px;padding-bottom:10px}}
 /* แถบเครื่องมือของ Google ที่บางรุ่นแทรกบนหัวหน้า — ไม่ใช้ */
 .goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}
 body{top:0!important}
