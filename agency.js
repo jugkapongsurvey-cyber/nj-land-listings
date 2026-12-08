@@ -23,7 +23,8 @@
     scheme: 'รับเฉพาะลิงก์หน้าเว็บที่ขึ้นต้นด้วย http:// หรือ https://'
   };
   var KIND = {
-    agency: function (d) { return 'แหล่งทรัพย์ที่รู้จัก · จะบันทึกเป็น "' + d.source + '"'; },
+    // ชื่อแหล่ง "อื่นๆ" = หน่วยงานที่ระบบยังไม่มีชื่อในรายการแหล่งที่มา — ไม่โชว์คำว่า "อื่นๆ" ให้ลูกค้างง
+    agency: function (d) { return d.source === 'อื่นๆ' ? 'แหล่งทรัพย์ที่รู้จัก · ทีมงานเห็นชื่อหน่วยงานจากลิงก์ที่แนบ' : 'แหล่งทรัพย์ที่รู้จัก · จะบันทึกเป็น "' + d.source + '"'; },
     short: function () { return 'ลิงก์ย่อ · ยังไม่รู้ว่าปลายทางเป็นเว็บไหน'; },
     portal: function () { return 'ประกาศจากเว็บทั่วไปหรือโซเชียล'; },
     unknown: function () { return 'ยังไม่อยู่ในรายชื่อหน่วยงานของเรา · ทีมงานตรวจให้ได้ตามปกติ'; }
@@ -78,24 +79,57 @@
     $('paste').scrollIntoView({ block: 'start' });
   }
 
-  var cat = 'all';
+  // ---------- ศูนย์รวมเว็บหน่วยงาน: หมวด + ค้นหา + การ์ด ----------
+  // ⚠️ เปิดเว็บหน่วยงานในแท็บใหม่เท่านั้น ห้ามฝัง iframe หรือดึงหน้าผ่านเซิร์ฟเวอร์เรา
+  //    (ตรวจ 8 ธ.ค. 69: กรมบังคับคดี BAM SAM ออมสิน กรุงไทย กรุงศรี ตั้งค่าห้ามเว็บอื่นเปิดซ้อนไว้)
+  var cat = 'all', query = '';
+  function norm(s) { return String(s || '').toLowerCase().replace(/[\s.()]+/g, ''); }
+  function sources() { return A.SOURCES.filter(function (s) { return s.cat !== 'check'; }); }
+  function matches(s) {
+    if (cat !== 'all' && s.cat !== cat) return false;
+    // "ทั้งหมด" = เว็บขายทรัพย์เท่านั้น (ตรงกับตัวเลขบนหัวหน้า) · เว็บไว้ตรวจสอบอยู่ในหมวดของตัวเอง หรือโผล่ตอนค้นหา
+    if (cat === 'all' && s.cat === 'check' && !query) return false;
+    if (!query) return true;
+    var hay = norm([s.name, s.short, s.source, s.desc, (s.hosts || []).join(' '), (s.tags || []).join(' ')].join(' '));
+    return hay.indexOf(query) >= 0;
+  }
   function renderChips() {
-    var box = $('ag-chips');
-    var all = [{ key: 'all', label: 'ทั้งหมด' }].concat(A.CATS);
-    box.innerHTML = all.map(function (c) {
-      return '<button type="button" class="ag-chip" data-cat="' + c.key + '" aria-pressed="' + (c.key === cat) + '">' + esc(c.label) + '</button>';
+    var count = {};
+    A.SOURCES.forEach(function (s) { count[s.cat] = (count[s.cat] || 0) + 1; });
+    var all = [{ key: 'all', label: 'ทั้งหมด', n: sources().length }].concat(A.CATS.map(function (c) {
+      return { key: c.key, label: c.label, n: count[c.key] || 0 };
+    }));
+    $('ag-chips').innerHTML = all.map(function (c) {
+      return '<button type="button" class="ag-chip" data-cat="' + c.key + '" aria-pressed="' + (c.key === cat) + '">' +
+        esc(c.label) + ' <span class="ag-chip-n">' + c.n + '</span></button>';
     }).join('');
+  }
+  function renderStats() {
+    var box = $('ag-stats');
+    if (!box) return;
+    var count = {};
+    sources().forEach(function (s) { count[s.cat] = (count[s.cat] || 0) + 1; });
+    box.innerHTML = '<b>' + sources().length + '</b> หน่วยงาน · ' + A.CATS.filter(function (c) { return count[c.key]; }).map(function (c) {
+      return esc(c.label) + ' ' + count[c.key];
+    }).join(' · ');
   }
   function renderGrid() {
     var label = {};
     A.CATS.forEach(function (c) { label[c.key] = c.label; });
-    $('ag-grid').innerHTML = A.SOURCES.filter(function (s) { return cat === 'all' || s.cat === cat; }).map(function (s) {
-      return '<div class="ag-card"><span class="ag-card-cat">' + esc(label[s.cat]) + '</span>' +
-        '<b>' + esc(s.name) + '</b><p>' + esc(s.desc) + '</p>' +
-        '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">เปิดเว็บ ' + esc(new URL(s.url).hostname) + ' ↗</a></div>';
+    var list = A.SOURCES.filter(matches);
+    $('ag-grid').innerHTML = list.map(function (s) {
+      var sell = (s.sell || []).map(function (m) { return '<span class="ag-sell">' + esc(m) + '</span>'; }).join('');
+      var go = s.cat === 'check' ? 'เปิดเว็บ ' : 'ดูทรัพย์ของหน่วยงานนี้ ';
+      return '<div class="ag-card ag-card-' + esc(s.cat) + '"><span class="ag-card-cat">' + esc(label[s.cat]) + '</span>' +
+        '<b>' + esc(s.name) + '</b>' + (sell ? '<div class="ag-sells">' + sell + '</div>' : '') +
+        '<p>' + esc(s.desc) + '</p>' +
+        '<a class="ag-open" data-ag-out="' + esc(s.key) + '" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' +
+        go + '↗</a><small class="ag-host">' + esc(new URL(s.url).hostname.replace(/^www\./, '')) + ' · เปิดในแท็บใหม่</small></div>';
     }).join('');
+    $('ag-empty').hidden = list.length > 0;
   }
   function setupSources() {
+    renderStats();
     renderChips();
     renderGrid();
     $('ag-chips').addEventListener('click', function (e) {
@@ -105,6 +139,41 @@
       renderChips();
       renderGrid();
     });
+    var q = $('ag-q');
+    if (q) {
+      q.addEventListener('input', function () {
+        query = norm(q.value);
+        renderGrid();
+      });
+      // กด Enter ในช่องค้นหา = เลื่อนลงไปดูผล (มือถือคีย์บอร์ดบังการ์ด)
+      q.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); q.blur(); $('sources').scrollIntoView({ block: 'start' }); }
+      });
+    }
+    // คนที่ออกไปดูเว็บหน่วยงานแล้วกลับมา → เตือนเบาๆ ว่าวางลิงก์ให้ตรวจได้ (ขึ้นครั้งเดียวต่อการเปิดหน้า)
+    var left = false, shown = false;
+    $('ag-grid').addEventListener('click', function (e) {
+      var a = e.target.closest('[data-ag-out]');
+      if (!a) return;
+      left = true;
+      njTrack('ViewContent', { content_name: 'agency_outbound', content_category: a.getAttribute('data-ag-out') });
+    });
+    var back = $('ag-back');
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible' || !left || shown || !back) return;
+      if (!$('ag-result').hidden) return;   // วางลิงก์ไปแล้ว ไม่ต้องเตือน
+      shown = true;
+      back.hidden = false;
+    });
+    if (back) {
+      back.addEventListener('click', function (e) {
+        if (e.target.closest('.ag-back-x')) { back.hidden = true; return; }
+        if (e.target.closest('.ag-back-go')) {
+          back.hidden = true;
+          setTimeout(function () { $('ag-url').focus({ preventScroll: true }); }, 350);
+        }
+      });
+    }
   }
 
   $('year').textContent = new Date().getFullYear() + 543;   // ปี พ.ศ.

@@ -76,6 +76,57 @@
 .ag-card a{font-size:13.5px;font-weight:700;color:var(--blue);text-decoration:none;overflow-wrap:anywhere}
 .ag-card a:hover{text-decoration:underline}
 
+/* ---------- ศูนย์รวมเว็บหน่วยงาน (8 ธ.ค. 69) ---------- */
+.ag-hero-hub{max-width:860px;text-align:center}
+.ag-hero-hub .ag-lead{margin:0 auto}
+.ag-find{max-width:560px;margin:22px auto 0;text-align:left}
+.ag-find-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ag-find input{
+  width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:var(--ink);background:#fff;
+  border:0;border-radius:14px;padding:14px 16px 14px 44px;box-shadow:var(--shadow-card);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='M14 14l4 4'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:15px 50%;
+}
+.ag-find input:focus{outline:3px solid #9EF5C4;outline-offset:2px}
+.ag-stats{margin-top:12px;font-size:14px;color:rgba(255,255,255,.82)}
+.ag-stats b{color:#fff;font-size:16px}
+.ag-jump{display:inline-block;margin-top:14px;color:#9EF5C4;font-weight:700;font-size:14.5px;text-decoration:none}
+.ag-jump:hover,.ag-jump:focus-visible{text-decoration:underline}
+
+.ag-chip-n{display:inline-block;min-width:18px;font-size:11.5px;font-weight:700;opacity:.7}
+.ag-empty{text-align:center;color:var(--sub);font-size:14px;margin:18px 0 0}
+.ag-card{scroll-margin-top:90px}
+.ag-card-auction{border-top:3px solid var(--amber)}
+.ag-card-amc{border-top:3px solid var(--blue)}
+.ag-card-bank{border-top:3px solid var(--green)}
+.ag-sells{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 2px}
+.ag-sell{font-size:11.5px;font-weight:600;color:var(--navy);background:#fff;border:1px solid var(--border);border-radius:20px;padding:1px 9px}
+.ag-card a.ag-open{
+  display:block;text-align:center;margin-top:8px;background:var(--navy);color:#fff;
+  border-radius:10px;padding:10px 12px;font-size:14px;
+}
+.ag-card a.ag-open:hover{text-decoration:none;background:#16365F}
+.ag-card a.ag-open:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ag-host{font-size:12px;color:var(--muted);text-align:center}
+
+.ag-check{
+  background:linear-gradient(158deg,#0B1F3A 0%,#0B1F3A 46%,#1B4B7A 100%);
+  color:#fff;padding:44px 0 48px;scroll-margin-top:70px;
+}
+.ag-check-copy h2{font-size:clamp(22px,4.4vw,31px);font-weight:700;line-height:1.3;margin:0 0 12px}
+.ag-check-copy p{margin:0;color:rgba(255,255,255,.86);font-size:15px;max-width:56ch}
+
+.ag-back{
+  position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;
+  max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px;
+  background:var(--navy);color:#fff;border-radius:14px;padding:11px 12px 11px 16px;
+  box-shadow:0 10px 30px rgba(11,31,58,.35);font-size:14px;
+}
+.ag-back[hidden]{display:none !important}
+.ag-back span{flex:1}
+.ag-back-go{flex:none;background:var(--green);color:#fff;font-weight:700;text-decoration:none;border-radius:10px;padding:8px 14px}
+.ag-back-x{flex:none;font:inherit;font-size:20px;line-height:1;background:none;border:0;color:rgba(255,255,255,.75);cursor:pointer;padding:4px 6px}
+
 /* ---------- หน้าเครื่องมือคำนวณ (tools.html) ใช้ไฟล์นี้ร่วม ---------- */
 .tl-hero{padding:34px 0 38px}
 .tl-hero h1{font-size:clamp(25px,5.4vw,38px);font-weight:700;line-height:1.28;margin:0 0 12px}
