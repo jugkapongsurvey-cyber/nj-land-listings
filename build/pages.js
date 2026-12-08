@@ -133,6 +133,22 @@ const CSS_END = '<!-- NJ:CORECSS จบ -->';
 // ⚠️ ใช้ `defer` เพื่อไม่ให้บล็อกการวาดหน้า และให้รันก่อน DOMContentLoaded เสมอ
 const CORE_JS = ['lazycss.js', 'attrib.js'];
 
+// ตัวสลับภาษา ไทย / English / 中文 (เจ้าของสั่ง 8 ธ.ค. 2569 · HANDOFF-multilang-en-zh.md นอก repo)
+// แปลอัตโนมัติในเบราว์เซอร์ด้วยไลบรารีฟรีของ GTranslate → Google · ไฟล์เดียวกับธีม WP (njandconsulting-v2/assets)
+//   แก้ nj-lang.js / nj-lang.css ที่นี่ต้องคัดลอกไปธีมให้ตรงกัน (และกลับกัน)
+// ⛔ **หน้าที่แสดงข้อมูลส่วนบุคคลห้ามมีตัวสลับ** — เลือกภาษาแล้วข้อความบนหน้าทั้งหมดถูกส่งไปแปลที่ Google
+//    หน้าในรายการนี้ไม่ได้ทั้งช่องปุ่มบนหัวเว็บ · nj-lang.css · nj-lang.js (header.test.js ล็อก)
+//    portal = ทางเข้าพอร์ทัลลูกค้า · verify = ฟอร์มส่งทรัพย์ให้ตรวจ (เจ้าของสั่งไม่ใส่) · unsubscribe/notify = เปิดด้วยโทเคนอีเมล ·
+//    deal/quote/package-order/room/inspect = เปิดด้วยตั๋ว แสดงใบงาน/ใบเสนอราคา/เอกสารของลูกค้ารายนั้น
+//    หน้าใหม่ที่เปิดด้วยตั๋ว/โทเคน หรือแสดงข้อมูลของลูกค้ารายใดรายหนึ่ง ต้องเพิ่มชื่อที่นี่
+const NO_LANG = new Set([
+  'portal.html', 'verify.html', 'unsubscribe.html', 'notify.html',
+  'deal.html', 'quote.html', 'package-order.html', 'room.html', 'inspect.html'
+]);
+const LANG_CSS = 'nj-lang.css';
+const LANG_JS = 'nj-lang.js';
+const hasLang = file => !NO_LANG.has(file);
+
 const JS_START = '<!-- NJ:COREJS เริ่ม — สร้างด้วย build/pages.js ห้ามแก้ด้วยมือ -->';
 const JS_END = '<!-- NJ:COREJS จบ -->';
 
@@ -227,6 +243,9 @@ function headerHtml(file, NL) {
   }
   L.push('      </ul>');
   L.push('    </nav>');
+  // ช่องปุ่มเลือกภาษา (nj-lang.js สร้างปุ่ม "🌐 TH ▾" ลงช่องนี้) — อยู่นอก <nav> ลิ้นชักมือถือจึงไม่ดึงไปปน
+  // ⚠️ หน้าใน NO_LANG ไม่มีช่องนี้เลย (ข้อมูลส่วนบุคคล) · ตำแหน่ง/ขนาดแต่ละจออยู่ใน header.css (.njh-lang)
+  if (hasLang(file)) L.push('    <span class="njh-lang" data-nj-lang-slot></span>');
   // ปุ่มเข้าสู่ระบบบนแถวหัวเว็บ — ต้องเห็นทุกขนาดจอ (เจ้าของสั่ง 10 ต.ค. 2569: "หน้าเข้าสู่ระบบหายไป")
   // ⚠️ ของเดิมซ่อนทั้งปุ่มที่จอต่ำกว่า 1280 → โน้ตบุ๊ก/แท็บเล็ต/มือถือหาทางเข้าไม่เจอ
   //    ตอนนี้ต่ำกว่า 1280 เหลือไอคอนรูปคน 44px (header.css ซ่อนข้อความ) เมนูจึงไม่ตัดบรรทัดเหมือนเดิม
@@ -253,16 +272,16 @@ function absolutize(s) {
   return s.replace(/(\s(?:href|src)=")(?!https?:|\/\/|#|mailto:|tel:|data:|\/)([^"]+)(")/g, (m, p1, p2, p3) => p1 + '/' + p2 + p3);
 }
 
-function cssHtml(NL) {
+function cssHtml(NL, file) {
   return [CSS_START]
     .concat(PRECONNECT.map(u => '<link rel="preconnect" href="' + u + '" crossorigin>'))
-    .concat(CORE_CSS.map(f => '<link rel="stylesheet" href="' + f + '">'))
+    .concat(CORE_CSS.concat(hasLang(file) ? [LANG_CSS] : []).map(f => '<link rel="stylesheet" href="' + f + '">'))
     .concat([CSS_END]).join(NL);
 }
 
-function jsHtml(NL) {
+function jsHtml(NL, file) {
   return [JS_START]
-    .concat(CORE_JS.map(f => '<script src="' + f + '" defer></script>'))
+    .concat(CORE_JS.concat(hasLang(file) ? [LANG_JS] : []).map(f => '<script src="' + f + '" defer></script>'))
     .concat([JS_END]).join(NL);
 }
 
@@ -280,7 +299,7 @@ function build() {
     const fix = ROOT_ABS.has(file) ? absolutize : (s => s);
 
     // ---- 1) สไตล์ชีตกลาง ต้องเป็นชุดแรกใน <head> ----
-    const css = fix(cssHtml(NL));
+    const css = fix(cssHtml(NL, file));
     if (src.includes(CSS_START)) {
       src = src.replace(new RegExp(CSS_START.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[\\s\\S]*?' + CSS_END.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), css);
     } else {
@@ -291,7 +310,7 @@ function build() {
     }
 
     // ---- 1ข) สคริปต์กลาง ----
-    const js = fix(jsHtml(NL));
+    const js = fix(jsHtml(NL, file));
     if (src.includes(JS_START)) {
       src = src.replace(new RegExp(rx(JS_START) + '[\\s\\S]*?' + rx(JS_END)), js);
     } else {

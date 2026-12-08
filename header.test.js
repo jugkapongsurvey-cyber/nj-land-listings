@@ -297,5 +297,48 @@ const rel404 = (html['404.html'].match(/\s(?:href|src)="(?!https?:|\/\/|#|mailto
 ok('⭐ 404.html ไม่มี href/src แบบย่อ', rel404.length === 0, rel404.slice(0, 3).join(' '));
 ok('แถบคุกกี้ลิงก์ไป /cookie.html (ใช้ได้ทุกโฟลเดอร์)', read('analytics.js').includes('href="/cookie.html"'));
 
+console.log('\n13) ตัวสลับภาษา ไทย / EN / 中文 (nj-lang.js · 8 ธ.ค. 2569)');
+// เลือกภาษาแล้วข้อความบนหน้าทั้งหมดถูกส่งไปแปลที่ Google → หน้าที่แสดงข้อมูลส่วนบุคคลต้องไม่มีตัวสลับเลย
+// (*) อ่านรายชื่อจาก build/pages.js ตรงๆ ไม่พิมพ์ซ้ำ · แต่หน้าที่ "ต้องอยู่ในรายการเสมอ" ล็อกไว้ที่นี่
+const noLang = (function () {
+  const m = /const NO_LANG = new Set\(\[([^\]]*)\]\)/.exec(read('build/pages.js'));
+  return m ? m[1].split(',').map(x => x.trim().replace(/^'|'$/g, '')).filter(Boolean) : [];
+})();
+['portal.html', 'verify.html', 'unsubscribe.html', 'notify.html', 'deal.html', 'quote.html',
+ 'package-order.html', 'room.html', 'inspect.html'].forEach(f => {
+  ok('⛔ ' + f + ' อยู่ใน NO_LANG (ข้อมูลส่วนบุคคล/เปิดด้วยตั๋ว)', noLang.indexOf(f) >= 0, noLang.join(', '));
+});
+const langTags = f => ({
+  slot: /<span class="njh-lang" data-nj-lang-slot><\/span>/.test(html[f]),
+  css: /<link rel="stylesheet" href="\/?nj-lang\.css">/.test(html[f]),
+  js: /<script src="\/?nj-lang\.js" defer><\/script>/.test(html[f])
+});
+pages.forEach(f => {
+  const t = langTags(f);
+  if (noLang.indexOf(f) >= 0) {
+    ok('⛔ ' + f + ' ไม่มีช่องปุ่ม/สไตล์/สคริปต์ตัวสลับภาษาเลย', !t.slot && !t.css && !t.js, JSON.stringify(t));
+  } else {
+    ok(f + ' มีช่องปุ่ม + nj-lang.css + nj-lang.js ครบ', t.slot && t.css && t.js, JSON.stringify(t));
+    // ช่องปุ่มต้องอยู่นอก <nav> — ลิ้นชักมือถือ (menu.js) คัดลอกทุกอย่างใน <nav>
+    const nav = (html[f].match(/<nav class="njh-nav"[\s\S]*?<\/nav>/) || [''])[0];
+    ok(f + ' ช่องปุ่มภาษาอยู่นอก <nav>', nav.indexOf('data-nj-lang-slot') < 0);
+  }
+});
+ok('ไฟล์ nj-lang.js / nj-lang.css มีอยู่จริง', fs.existsSync(path.join(__dirname, 'nj-lang.js')) && fs.existsSync(path.join(__dirname, 'nj-lang.css')));
+// ไม่แปลแชท (เจ้าของสั่ง) — njchat.js ตั้ง className ทับคลาสที่ nj-lang.js เติมให้ จึงต้องใส่ notranslate เองทุกกล่อง
+const chatSrc = read('njchat.js');
+['njchat njchat-full', 'njchat-launcher', 'njchat njchat-panel'].forEach(c => {
+  ok('แชท .' + c.split(' ').pop() + ' ติด notranslate', chatSrc.indexOf("className = '" + c + " notranslate'") >= 0);
+});
+// สำเนาในธีม WP ควรตรงกับที่นี่ (ไฟล์เดียวกัน 3 เว็บ) · ไม่เจอโฟลเดอร์ธีม = ข้ามเงียบๆ (CI ไม่มีธีม)
+const themeDir = path.join(__dirname, '..', 'nj-website-child-theme', 'njandconsulting-v2', 'assets');
+if (fs.existsSync(path.join(themeDir, 'nj-lang.js'))) {
+  const norm = s => s.replace(/\r\n/g, '\n');
+  ['nj-lang.js', 'nj-lang.css'].forEach(f => {
+    // เตือนอย่างเดียว ไม่นับเป็นไม่ผ่าน — สองสำเนาอยู่คนละ repo และขึ้นเว็บคนละจังหวะ (ธีมรอเจ้าของอัปเอง)
+    if (norm(read(f)) !== norm(fs.readFileSync(path.join(themeDir, f), 'utf8'))) console.log('  ⚠ ' + f + ' ไม่ตรงกับสำเนาในธีม njandconsulting-v2 — คัดลอกให้ตรงกันก่อนอัปธีมรอบถัดไป');
+  });
+}
+
 console.log('\n' + (fail ? '❌' : '✅') + ' header: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);
