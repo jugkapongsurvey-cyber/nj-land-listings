@@ -40,6 +40,11 @@
 	 *  3) FIX_ZH (หลังแปลจีน): "NJ" ถูกแปลเป็น 新泽西州 (รัฐนิวเจอร์ซีย์) → แก้กลับเป็น NJ
 	 */
 	var BRAND = [
+		// ชื่อบริการ 3 แบบของที่ดินชัวร์ (เจ้าของเลือก 9 ธ.ค. 69) — Google แปลเป็น "Guaranteed inspection/self-sale/consignment"
+		//   ซึ่งเป็นคำรับประกันที่เว็บห้ามใช้ · ชื่ออังกฤษชุดเดียวใช้ทั้ง EN และ 中文 (แบบเดียวกับ TeeDinSure)
+		['ฝากขายชัวร์', 'TeeDin Agent'],
+		['ขายเองชัวร์', 'TeeDin Self-Sell'],
+		['ตรวจชัวร์', 'TeeDin Check'],
 		['ที่ดินชัวร์', 'TeeDinSure'],
 		['เอ็นเจ', 'NJ']
 	];
@@ -88,7 +93,10 @@
 		'งาน': ['Ngan', '颜'],
 		'ตารางวา': ['Sq. wah', '平方哇'],
 		'แชทกับน้องเอ็นเจชัวร์': ['Chat with our AI assistant', '与 AI 助手聊天'],
-		'ถามน้องเอ็นเจชัวร์': ['Ask our AI assistant', '询问 AI 助手']   // หัวข้อ chat.html: Google ให้ "Ask NJ for sure."
+		'ถามน้องเอ็นเจชัวร์': ['Ask our AI assistant', '询问 AI 助手'],   // หัวข้อ chat.html: Google ให้ "Ask NJ for sure."
+		'ตรวจชัวร์': ['TeeDin Check', 'TeeDin Check'],
+		'ขายเองชัวร์': ['TeeDin Self-Sell', 'TeeDin Self-Sell'],
+		'ฝากขายชัวร์': ['TeeDin Agent', 'TeeDin Agent']   // ป้ายทั้งก้อน (<b>ตรวจชัวร์</b>) — notranslate ไม่ให้ Google แปลชื่ออังกฤษต่อ
 	};
 	var FIX_ZH = [[/新泽西州|新泽西/g, 'NJ']];
 	var SKIP = '.njrw,#chaty-widget-0,.chaty-widget,[id^="chaty-"],.njchat,#njchat,[data-njchat],#wpadminbar,[data-nj-notranslate],.hero-word';   // .hero-word = คำอังกฤษตัวใหญ่ประดับ hero ช่างรังวัด.com ("Survey"→民意调查)
