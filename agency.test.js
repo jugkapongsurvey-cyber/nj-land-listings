@@ -137,5 +137,37 @@ const tools = read('tools.html');
 ok('tools.html โหลด feecalc.js และ loancalc.js', /feecalc\.js/.test(tools) && /loancalc\.js/.test(tools));
 ok('tools.html ไม่มีกล่อง #fee-calc (กัน bootPage ซ่อนกล่อง)', !/id="fee-calc"/.test(tools));
 
+console.log('\n11) ศูนย์รวมทุกหน่วยงาน (8 ธ.ค. 69 · เปิดเว็บหน่วยงานในแท็บใหม่ ไม่ฝังหน้า)');
+// เว็บหน่วยงานส่วนใหญ่ห้ามฝังด้วย X-Frame-Options / frame-ancestors (ตรวจ 8 ธ.ค. 69) — ห้ามกลับไปใช้ iframe/proxy
+ok('agency.html ไม่มี iframe', !/<iframe/i.test(html));
+ok('agency.js ไม่สร้าง iframe', !/<iframe|createElement\(\s*['"]iframe/i.test(pageJs));
+ok('การ์ดเปิดแท็บใหม่ + noopener noreferrer', /target="_blank" rel="noopener noreferrer"/.test(pageJs));
+ok('มีช่องค้นหาหน่วยงาน #ag-q', /id="ag-q"/.test(html));
+ok('มีกล่องค้นไม่เจอ #ag-empty (ซ่อนไว้ก่อน)', /id="ag-empty"[^>]*hidden/.test(html));
+ok('มีกล่องกลับมาวางลิงก์ #ag-back (ซ่อนไว้ก่อน)', /id="ag-back"[^>]*hidden/.test(html));
+ok('ชื่อ/คำอธิบาย/ลิงก์บนการ์ดผ่าน esc()', /esc\(s\.name\)/.test(pageJs) && /esc\(s\.desc\)/.test(pageJs) && /esc\(s\.url\)/.test(pageJs));
+const shopSrc = A.SOURCES.filter(s => s.cat !== 'check');
+ok('หน่วยงานที่มีทรัพย์ ≥ 15 แห่ง', shopSrc.length >= 15, shopSrc.length);
+ok('หน่วยงานที่มีทรัพย์ทุกแห่งมี source (ไม่ใช่ null)', shopSrc.every(s => !!s.source));
+ok('เว็บตรวจสอบ (check) ไม่มี source', A.SOURCES.filter(s => s.cat === 'check').every(s => s.source === null));
+ok('โดเมนไม่ซ้ำกันข้ามหน่วยงาน', (() => { const all = A.SOURCES.flatMap(s => s.hosts); return new Set(all).size === all.length; })());
+ok('ทุกหน่วยงานที่มีทรัพย์จับลิงก์ตัวเองเป็น agency + ชื่อตัวเอง',
+   shopSrc.every(s => { const d = A.detect(s.url); return d.kind === 'agency' && d.entry && d.entry.key === s.key; }));
+ok('tags/sell เป็นอาร์เรย์ของข้อความ (ถ้ามี)',
+   A.SOURCES.every(s => ['tags', 'sell'].every(k => s[k] === undefined || (Array.isArray(s[k]) && s[k].every(x => typeof x === 'string')))));
+[
+  ['https://property.pamco.co.th/detail/12345', 'pamco'],
+  ['https://asset.home.scb/property/55501', 'scb'],
+  ['https://www.lhbank.co.th/th/property-for-sale/asset-for-sale/9001', 'lhb'],
+  ['https://iam-asset.co.th/th/property-details/7788', 'iam']
+].forEach(([u, key]) => {
+  const d = A.detect(u);
+  ok('จับหน่วยงานใหม่ ' + key + ' ← ' + u, d.kind === 'agency' && d.entry && d.entry.key === key, d);
+});
+['https://home.scb.evil.com/x', 'https://fakepamco.co.th/', 'https://uob.co.th.example.net/'].forEach(u => {
+  ok('โดเมนหลอกหน่วยงานใหม่: ' + u, A.detect(u).kind !== 'agency');
+});
+ok('IAM ใช้ชื่อแหล่งที่ระบบรู้จัก', A.SOURCES.find(s => s.key === 'iam').source === 'IAM');
+
 console.log('\n' + (fail ? '❌' : '✅') + ' agency: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);
