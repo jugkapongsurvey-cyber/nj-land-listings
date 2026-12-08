@@ -87,7 +87,8 @@
 		'ไร่': ['Rai', '莱'],   // หน่วยเนื้อที่ในฟอร์ม: Google ให้ "farm" / "work"
 		'งาน': ['Ngan', '颜'],
 		'ตารางวา': ['Sq. wah', '平方哇'],
-		'แชทกับน้องเอ็นเจชัวร์': ['Chat with our AI assistant', '与 AI 助手聊天']
+		'แชทกับน้องเอ็นเจชัวร์': ['Chat with our AI assistant', '与 AI 助手聊天'],
+		'ถามน้องเอ็นเจชัวร์': ['Ask our AI assistant', '询问 AI 助手']   // หัวข้อ chat.html: Google ให้ "Ask NJ for sure."
 	};
 	var FIX_ZH = [[/新泽西州|新泽西/g, 'NJ']];
 	var SKIP = '.njrw,#chaty-widget-0,.chaty-widget,[id^="chaty-"],.njchat,#njchat,[data-njchat],#wpadminbar,[data-nj-notranslate],.hero-word';   // .hero-word = คำอังกฤษตัวใหญ่ประดับ hero ช่างรังวัด.com ("Survey"→民意调查)
