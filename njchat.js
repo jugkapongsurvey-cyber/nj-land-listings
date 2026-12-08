@@ -974,7 +974,10 @@
     var page = document.getElementById('njchat-page');
     ui.full = !!page;
     if (page) {
-      page.className = 'njchat njchat-full';
+      // notranslate + translate=no = ตัวสลับภาษา (nj-lang.js) ไม่ส่งบทสนทนาไปแปลที่ Google (เจ้าของสั่ง "แปลฟอร์ม ไม่แปลแชท" 8 ธ.ค. 69)
+      //   ⚠️ ต้องใส่ที่นี่ — ตั้ง className ทับคลาส notranslate ที่ nj-lang.js เติมให้ตอนเปิดหน้า
+      page.className = 'njchat njchat-full notranslate';
+      page.setAttribute('translate', 'no');
       page.innerHTML = panelHtml(true);
       ui.panel = page;
       // ปี พ.ศ. ท้ายหน้า — หน้าอื่นมีสคริปต์ของหน้าเติมให้ chat.html ไม่มี จึงเติมเฉพาะเมื่อยังว่าง (ไม่เขียนทับค่าเดิม)
@@ -983,12 +986,14 @@
     } else {
       ui.launcher = document.createElement('button');
       ui.launcher.type = 'button';
-      ui.launcher.className = 'njchat-launcher';
+      ui.launcher.className = 'njchat-launcher notranslate';   // ไม่แปลแชท (ดูหมายเหตุโหมดหน้าเต็มข้างบน)
+      ui.launcher.setAttribute('translate', 'no');
       ui.launcher.setAttribute('aria-label', 'เปิดแชทกับ' + BOT);
       ui.launcher.innerHTML = '<span class="njchat-avatar" aria-hidden="true">NJ</span><span class="njchat-launcher-txt">ถาม' + BOT + '</span>';
       document.body.appendChild(ui.launcher);
       ui.panel = document.createElement('div');
-      ui.panel.className = 'njchat njchat-panel';
+      ui.panel.className = 'njchat njchat-panel notranslate';
+      ui.panel.setAttribute('translate', 'no');
       ui.panel.setAttribute('role', 'dialog');
       ui.panel.setAttribute('aria-label', 'แชทกับ' + BOT);
       ui.panel.hidden = true;

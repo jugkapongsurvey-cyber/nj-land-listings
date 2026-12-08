@@ -464,3 +464,12 @@ h1,h2,h3,p{margin:0}
 .card-presurvey svg{width:14px;height:14px;flex:none}
 .card-presurvey.is-busy{background:#E6EEF7;color:#1B4B7A}
 .card-presurvey.is-done{background:#0F7A42;color:#fff}
+
+/* โหมดแปลภาษา (nj-lang.js · 8 ธ.ค. 2569) — nj-lang.css ล็อก .btn ให้บรรทัดเดียว (กันปุ่มเมนูจอคอมตัดหลายบรรทัด)
+ * แต่จอมือถือข้อความอังกฤษของปุ่มยาว ("Submit the property for inspection before purchasing.")
+ * ปุ่มบรรทัดเดียวดันคอลัมน์ .sell-copy กว้าง 453px บนจอ 375 → หน้าเลื่อนแนวนอน
+ * จอ ≤640 ให้ปุ่มตัดบรรทัดได้ · ต้องรวมลูก (Google ห่อคำแปลด้วย <font>) · ไฟล์นี้โหลดหลัง nj-lang.css จึงชนะได้ */
+@media (max-width:640px){
+  html.translated-ltr body .btn,html.translated-ltr body .btn *{white-space:normal!important}
+  html.translated-ltr body .btn{max-width:100%;text-align:center}
+}

@@ -23,11 +23,13 @@
 <link rel="stylesheet" href="fonts.css?v=0ad13a88">
 <link rel="stylesheet" href="tokens.css?v=f284d8af">
 <link rel="stylesheet" href="components.css?v=08cfb400">
-<link rel="stylesheet" href="header.css?v=892bcbd9">
+<link rel="stylesheet" href="header.css?v=f2773c28">
+<link rel="stylesheet" href="nj-lang.css?v=d5b8efa3">
 <!-- NJ:CORECSS จบ -->
 <!-- NJ:COREJS เริ่ม — สร้างด้วย build/pages.js ห้ามแก้ด้วยมือ -->
 <script src="lazycss.js?v=5f6697bc" defer></script>
 <script src="attrib.js?v=1afd239f" defer></script>
+<script src="nj-lang.js?v=9028e51e" defer></script>
 <!-- NJ:COREJS จบ -->
 <link rel="stylesheet" href="style.css?v=e2ad2c4e">
 <link rel="stylesheet" href="ui.css?v=96afe031">
@@ -253,6 +255,7 @@
         </li>
       </ul>
     </nav>
+    <span class="njh-lang" data-nj-lang-slot></span>
     <a class="njh-login" href="https://app.njteedinsure.com/seller.html" aria-label="เข้าสู่ระบบเจ้าของทรัพย์" title="เข้าสู่ระบบเจ้าของทรัพย์ — ลงประกาศฟรี ดูแปลงที่ฝากและใบเสนอราคา"><svg class="njh-login-ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="njh-login-t">เข้าสู่ระบบ</span></a>
     <a class="njh-cta" href="https://app.njteedinsure.com/seller.html#start=consign&amp;tab=register">สมัครเพื่อฝากขาย</a>
   </div>
@@ -652,7 +655,7 @@
             <input type="file" id="cs-up-photo" accept="image/*" multiple hidden>
           </label>
           <div class="cs-up-list" id="cs-up-photo-status"></div>
-          <div class="cs-thumbs" id="cs-up-photo-list"></div>
+          <div class="cs-thumbs" id="cs-up-photo-list" data-nj-notranslate></div>
 
           <label class="cs-up-box" for="cs-up-doc">
             <span class="cs-up-ico" aria-hidden="true">📄</span>
@@ -663,7 +666,7 @@
             <input type="file" id="cs-up-doc" accept="image/*,application/pdf" multiple hidden>
           </label>
           <div class="cs-up-list" id="cs-up-doc-status"></div>
-          <div class="cs-thumbs" id="cs-up-doc-list"></div>
+          <div class="cs-thumbs" id="cs-up-doc-list" data-nj-notranslate></div>
 
           <div class="cs-up-note">
             ทุกไฟล์ที่ส่งมาจะถูก<b>ทีมงาน เอ็นเจ กรุ๊ป ตรวจสอบก่อน</b> ไม่ได้ขึ้นเว็บทันที
