@@ -987,13 +987,18 @@
   // ⚠️ ตัวเบอร์ไม่อยู่ในข้อมูลประกาศ — ดึงจาก /api/public/listings/:id/owner-phone ตอนผู้ชมกดเท่านั้น
   //    (กันกวาดเบอร์ + หน้าแปลงสแตติกไม่มีเบอร์ฝังใน HTML) · ไม่ติ๊ก = หน้าตาเดิมทุกอย่าง
   // ⚠️ กดดูเบอร์ยิง phone_reveal ตัวเดิม (นับเป็นผู้สนใจของแปลงนี้) ไม่ใช่ชนิดใหม่
-  function ownerPhoneOn(l){ return l.selfListed===true && l.selfPhone===true; }
+  // 17 ธ.ค. 69 (เจ้าของกิจการสั่ง · ภาพ OP-136): ขยายเป็นทุกประกาศ — ระบบส่งธง l.phoneShown (true/false เท่านั้น) เมื่อเจ้าของทรัพย์ยินยอมแล้ว
+  //   (เจ้าของติ๊กเองในบัญชี หรือทีมเปิดให้ในใบโอกาส) · ไม่มีธง = หน้าตาเดิมทุกอย่าง · ระบบรุ่นเก่าส่งแค่ selfPhone ก็ยังใช้ได้
+  function ownerPhoneOn(l){ return l.phoneShown===true || (l.selfListed===true && l.selfPhone===true); }
   function ownerPhoneHtml(l){
     if(!ownerPhoneOn(l)) return '';
+    var self=l.selfListed===true;
     return '<div class="ld-ownphone">'+
-      '<span class="ld-ownphone-h">เบอร์ผู้ลงประกาศ</span>'+
-      '<button type="button" class="ld-btn ownph" data-ownphone="'+esc(l.id)+'">📞 คลิกดูเบอร์ผู้ลงประกาศ</button>'+
-      '<small>เบอร์นี้ผู้ลงประกาศให้แสดงเอง · ที่ดินชัวร์ไม่ได้ตรวจสอบตัวตนผู้ลงประกาศ — อย่าโอนเงินมัดจำก่อนเห็นแปลงและเอกสารสิทธิ์จริง</small>'+
+      '<span class="ld-ownphone-h">'+(self?'เบอร์ผู้ลงประกาศ':'เบอร์เจ้าของทรัพย์')+'</span>'+
+      '<button type="button" class="ld-btn ownph" data-ownphone="'+esc(l.id)+'">📞 '+(self?'คลิกดูเบอร์ผู้ลงประกาศ':'คลิกดูเบอร์เจ้าของทรัพย์')+'</button>'+
+      (self
+        ? '<small>เบอร์นี้ผู้ลงประกาศให้แสดงเอง · ที่ดินชัวร์ไม่ได้ตรวจสอบตัวตนผู้ลงประกาศ — อย่าโอนเงินมัดจำก่อนเห็นแปลงและเอกสารสิทธิ์จริง</small>'
+        : '<small>เจ้าของทรัพย์ยินยอมให้แสดงเบอร์นี้ · อย่าโอนเงินมัดจำก่อนเห็นแปลงและเอกสารสิทธิ์จริง</small>')+
     '</div>';
   }
   function ownerFormHtml(l){
@@ -1404,7 +1409,7 @@
         '<span class="ld-sticky-code">รหัส '+esc(l.id)+'</span>'+
         '<a class="ld-sticky-btn line" href="'+LINE+'" target="_blank" rel="noopener" data-contact="line">ทักไลน์</a>'+
         (ownerPhoneOn(l)
-          ? '<button type="button" class="ld-sticky-btn tel" data-ownphone="'+esc(l.id)+'" data-short="1">โทรผู้ลงประกาศ</button>'
+          ? '<button type="button" class="ld-sticky-btn tel" data-ownphone="'+esc(l.id)+'" data-short="1">'+(l.selfListed===true?'โทรผู้ลงประกาศ':'โทรเจ้าของ')+'</button>'
           : '<a class="ld-sticky-btn tel" href="'+TEL2+'" data-contact="tel">โทร</a>')+
       '</div>';
 
