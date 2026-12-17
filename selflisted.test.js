@@ -46,7 +46,8 @@ ok('ไม่มีคำรับประกัน/เร่งเวลาใ
 ok('มีสไตล์ .ld-selfchk', has(read('land.css'), '.ld-selfchk{'));
 // แสดงเบอร์ผู้ลงประกาศ (20 พ.ย. 69) — ผู้ลงเลือกเองในบัญชี · ระบบส่งแค่ธง selfPhone · ตัวเบอร์ดึงตอนกด
 const ph = land.slice(land.indexOf('function ownerPhoneOn'), land.indexOf('function ownerFormHtml'));
-ok('ปุ่มดูเบอร์ผู้ลงประกาศ เฉพาะใบลงเองที่ selfPhone === true', has(ph, "l.selfListed===true && l.selfPhone===true") && has(ph, 'data-ownphone'));
+ok('ปุ่มดูเบอร์ผู้ลงประกาศ ใบลงเองที่ selfPhone === true', has(ph, "l.selfListed===true && l.selfPhone===true") && has(ph, 'data-ownphone'));
+ok('ปุ่มดูเบอร์เจ้าของทรัพย์ ทุกประกาศที่ระบบส่ง phoneShown === true (17 ธ.ค. 69)', has(ph, "l.phoneShown===true") && has(ph, 'คลิกดูเบอร์เจ้าของทรัพย์'));
 ok('ปุ่มดูเบอร์ผู้ลงประกาศไม่มี data-contact (นับเป็น phone_reveal ครั้งเดียว)', !has(ph, 'data-contact'));
 ok('มีคำเตือนว่าไม่ได้ตรวจตัวตนผู้ลงประกาศ', has(ph, 'ไม่ได้ตรวจสอบตัวตนผู้ลงประกาศ'));
 ok('ไม่มีคำรับประกันในกล่องเบอร์', !/รับประกัน|การันตี/.test(ph));
