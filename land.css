@@ -640,6 +640,36 @@ html.ld-lb-lock{overflow:hidden}
 .ld-dot-z{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 
+/* ---------- ผังเมืองรายแปลง (zoneguide.js plotHtml · ขั้น 5 ระบบรับทรัพย์ 18 ธ.ค. 69) ---------- */
+/* ⚠️ ลิงก์ออกเท่านั้น ไม่มีภาพผังของหน่วยงาน · ทุกบรรทัดตัดคำได้ (ชื่อหน่วยงานยาว ห้ามล้นจอ 375px) */
+.ldz{display:grid;gap:14px;min-width:0}
+.ldz p{margin:0 0 8px;font-size:14px;line-height:1.65;color:var(--ink);overflow-wrap:anywhere}
+.ldz-team{border:1px solid var(--nj-gray-200,#DCE5EF);border-radius:12px;padding:14px 16px;background:#fff;min-width:0}
+.ldz-head{display:flex;align-items:flex-start;gap:12px;margin:0 0 10px}
+.ldz-head b{display:block;font-size:16px;color:var(--ink);line-height:1.4}
+.ldz-sw{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid;margin-top:2px}
+.ldz-by{display:block;font-size:12px;color:var(--nj-gray-600,#5A6B7D);margin-top:2px}
+.ldz-k{display:block;font-size:12px;font-weight:600;color:var(--nj-gray-600,#5A6B7D)}
+.ldz-plan{padding:8px 10px;border-radius:8px;background:var(--nj-navy-050,#F4F7FA)}
+.ldz p.ldz-warn{margin:6px 0 0;font-size:12px;color:var(--nj-gray-600,#5A6B7D)}
+.ldz-check{border-radius:12px;padding:14px 16px;background:var(--nj-navy-050,#F4F7FA);min-width:0}
+.ldz-check h3{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.ldz p.ldz-how{font-size:13px;color:var(--nj-gray-600,#5A6B7D)}
+.ldz-copy{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;max-width:100%;margin:0 0 10px;padding:8px 12px;
+  border:1px solid var(--nj-gray-300,#C8D7E6);border-radius:8px;background:#fff;color:#1B4B7A;font:inherit;font-size:13px;
+  font-weight:600;cursor:pointer;text-align:left}
+.ldz-copy:hover{background:#E8EEF7}
+.ldz-copy .notranslate{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ldz-links{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.ldz-links li{display:grid;gap:1px;min-width:0}
+.ldz-links a{color:#1B4B7A;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.ldz-links span{font-size:12px;color:var(--nj-gray-600,#5A6B7D)}
+.ldz-draft{color:var(--nj-warn-fg,#7A5A00)}
+.ldz p.ldz-legal{padding:8px 10px;border-left:3px solid var(--nj-gold-600,#C79A21);background:var(--nj-warn-bg,#FFF9EA);
+  font-size:12.5px;color:var(--nj-warn-fg,#7A5A00);border-radius:0 6px 6px 0}
+.ldz-more{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0!important}
+.ldz-more a{color:#1B4B7A;font-weight:600;font-size:13px}
+
 /* ---------- สาธารณูปโภคและจุดเด่น ---------- */
 .ld-feat{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}
 .ld-feat li{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:32px}

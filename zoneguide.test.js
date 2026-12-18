@@ -77,6 +77,52 @@ ok('zoneguide.js โหลดก่อน tools.js', tools.indexOf('zoneguide.js
 const ag = read('agencies.js');
 ok('หน้าทรัพย์หน่วยงานลิงก์ระบบตรวจผังของกรมฯ', /landuseplan\.dpt\.go\.th\/main/.test(ag));
 
+console.log('\n5b) กล่องผังเมืองรายแปลง (plotHtml · ขั้น 5 ระบบรับทรัพย์)');
+{
+  const strip = h => h.replace(/<[^>]+>/g, ' ');
+  const full = G.plotHtml({ zoneColor: 'green', zoning: '3.13 ชนบทและเกษตรกรรม', province: 'นครปฐม', lat: 13.8199, lng: 100.0621 });
+  ok('มีผังสี: ขึ้นชื่อผัง + ที่มาว่าทีมบันทึก', /ผังเขียว · ชนบทและเกษตรกรรม/.test(full) && /ทีมงานอ่านผังเมืองแล้วบันทึกไว้/.test(full), full);
+  ok('มีผังสี: ขึ้นข้อความผังเมืองรวมที่ทีมบันทึก', /ผังเมืองรวมที่ทีมบันทึก/.test(full) && /3\.13 ชนบทและเกษตรกรรม/.test(full));
+  ok('มีผังสี: คำอธิบายภาพรวมจากคู่มือ + DISCLAIM', full.indexOf(G.ZONES.find(z => z.key === 'green').use) >= 0 && full.indexOf(G.DISCLAIM) >= 0);
+  ok('ข้อความ "ใช้อ้างอิงทางกฎหมายไม่ได้" ขึ้นเสมอ', /ใช้อ้างอิงทางกฎหมายไม่ได้/.test(full) && full.indexOf(G.LEGAL) >= 0);
+  ok('ปุ่มคัดลอกพิกัด 6 ตำแหน่ง', /class="ldz-copy" data-pin="13\.819900, 100\.062100"/.test(full), full);
+  ok('พิกัดไม่ให้ Google แปล', /<span class="notranslate">13\.819900, 100\.062100<\/span>/.test(full));
+  ok('ลิงก์ทั่วประเทศครบ ไม่มีลิงก์ กทม./นนทบุรี เมื่อแปลงอยู่นครปฐม',
+     /landuseplan\.dpt\.go\.th/.test(full) && /plludds\.dpt\.go\.th/.test(full) && !/bangkok\.go\.th/.test(full) && !/nont-pro/.test(full));
+  ok('ทุกลิงก์เปิดแท็บใหม่ + noopener', (full.match(/<a href="https:/g) || []).length === (full.match(/target="_blank" rel="noopener noreferrer"/g) || []).length);
+  ok('ไม่มีภาพผัง/iframe/ชั้นแผนที่', !/<img|<iframe|<object|<embed|<svg|<canvas/i.test(full));
+  ok('สวอตช์สีอ่านจาก NJVocab', full.indexOf(V.NJVocab.ZONE_HEX.green) >= 0);
+  const bkk = G.plotHtml({ zoneColor: 'red', province: 'กรุงเทพมหานคร' });
+  ok('กรุงเทพฯ: มีลิงก์ กทม. + ร่างติดป้าย', /webportal\.bangkok\.go\.th/.test(bkk) && /bmaplanning/.test(bkk) && /ร่าง ยังไม่มีผลบังคับใช้/.test(bkk));
+  const non = G.plotHtml({ zoneColor: 'yellow', province: 'นนทบุรี' });
+  ok('นนทบุรี: มีลิงก์นนทบุรี ไม่มี กทม.', /nont-pro/.test(non) && !/bangkok\.go\.th/.test(non));
+  const diag = G.plotHtml({ zoneColor: 'green_diag' });
+  ok('เขียวลายขาววาดเป็นลายทแยง', /repeating-linear-gradient\(135deg/.test(diag));
+  const oth = G.plotHtml({ zoneColor: 'other', zoning: 'ผังสีชมพู ชุมชน' });
+  ok('อื่นๆ/นอกเขตผัง: หัวกล่องไม่ซ้ำคำ ไม่ขึ้นชื่อสีตามกฎกระทรวง', /<b>อื่นๆ \/ นอกเขตผังเมืองรวม<\/b>/.test(oth) && !/ชื่อสีตามกฎกระทรวง/.test(oth), oth);
+  const none = G.plotHtml({ province: 'ระยอง', lat: 12.7, lng: 101.2 });
+  ok('ไม่มีข้อมูลผัง: ไม่มีกล่องผังสีของทีม', !/ldz-team/.test(none) && !/ผังเมืองรวมที่ทีมบันทึก/.test(none));
+  ok('ไม่มีข้อมูลผัง: ยังมีทางไปตรวจ + คัดลอกพิกัด + ข้อความกฎหมาย',
+     /ตรวจผังเมืองที่หน่วยงาน/.test(none) && /ldz-copy/.test(none) && /ใช้อ้างอิงทางกฎหมายไม่ได้/.test(none));
+  ok('ไม่มีข้อมูลผัง: ไม่เขียนว่า "ไม่ผ่าน"/"ไม่มีผังสี"', !/ไม่ผ่าน|ไม่มีผังสี|ยังไม่มีข้อมูล/.test(strip(none)));
+  const bogus = G.plotHtml({ zoneColor: 'pink<script>' });
+  ok('ค่าผังสีที่ไม่รู้จัก = ไม่เดาสี ไม่มีกล่องทีม', !/ldz-team/.test(bogus) && !/<script/.test(bogus));
+  const planOnly = G.plotHtml({ zoning: '<b>ย.2</b>' });
+  ok('มีแค่ข้อความผังเมืองรวม: แสดง + escape แต่ไม่มีคำอธิบายผังสี', /&lt;b&gt;ย\.2&lt;\/b&gt;/.test(planOnly) && planOnly.indexOf(G.DISCLAIM) < 0);
+  ok('ไม่มีหมุด: ไม่มีปุ่มคัดลอก', !/ldz-copy/.test(G.plotHtml({})) && !/ldz-copy/.test(G.plotHtml({ lat: 0, lng: 0 })) &&
+     !/ldz-copy/.test(G.plotHtml({ lat: null, lng: 100 })) && !/ldz-copy/.test(G.plotHtml({ lat: 'x', lng: 'y' })) && !/ldz-copy/.test(G.plotHtml({ lat: 95, lng: 100 })));
+  const all = [full, bkk, non, diag, none, planOnly].join(' ');
+  ['สร้างได้แน่นอน', 'ทำได้แน่นอน', 'รับประกัน', 'การันตี', 'เร็วขึ้น', 'ไม่กี่นาที', 'กำไร', 'ผลตอบแทน', 'ค่านายหน้า'].forEach(w =>
+    ok('กล่องรายแปลงไม่มีคำ "' + w + '"', all.indexOf(w) < 0));
+  const lsrc = read('land.js');
+  ok('land.js เรียก plotHtml ด้วย zoneColor/zoning/province/pinLat/pinLng เท่านั้น',
+     /Z\.plotHtml\(\{ zoneColor:L\.zoneColor, zoning:L\.zoning, province:L\.province, lat:L\.pinLat, lng:L\.pinLng \}\)/.test(lsrc));
+  ok('land.js ไม่อ่าน zoneInfo', !/zoneInfo/.test(lsrc.replace(/\/\/.*$/gm, '')));
+  const lhtml = read('land.html');
+  ok('land.html โหลด zoneguide.js หลัง landvocab.js และก่อน land.js',
+     lhtml.indexOf('landvocab.js') < lhtml.indexOf('zoneguide.js') && lhtml.indexOf('zoneguide.js') < lhtml.indexOf('"land.js'));
+}
+
 console.log('\n6) แชท');
 const w = { NJ_API_BASE: 'http://x', console, Promise, setTimeout, location: { pathname: '/tools.html', search: '' }, fetch: () => Promise.reject(new Error('no net')) };
 w.window = w;

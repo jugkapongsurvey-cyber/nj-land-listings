@@ -1,5 +1,6 @@
 /* ===========================================================================
    คู่มือผังสี (window.NJZoneGuide) — ใช้ที่ tools.html#zoning · P3 (2026-09-17)
+   + กล่องผังเมืองรายแปลงบนหน้าประกาศ land.html (plotHtml · ขั้น 5 ระบบรับทรัพย์ 18 ธ.ค. 69)
 
    ⚠️ กติกาที่ห้ามผ่อน
 
@@ -139,5 +140,84 @@
     return true;
   }
 
-  w.NJZoneGuide = { ZONES: ZONES, hexOf: hexOf, hatchOf: hatchOf, CHECK_LINKS: CHECK_LINKS, DISCLAIM: DISCLAIM, NO_MAP: NO_MAP, html: html, mount: mount };
+  // ---------- กล่องผังเมืองรายแปลง บนหน้าประกาศ (land.js) · ขั้น 5 ระบบรับทรัพย์ 18 ธ.ค. 69 ----------
+  // ⚠️ กติกาที่ห้ามผ่อน
+  //   1. อ่านแค่ `land.zoneColor` / `land.zoning` ที่ **ทีมอ่านผังแล้วกดบันทึกเอง** (API สาธารณะส่งอยู่แล้ว)
+  //      ห้ามอ่าน zoneInfo / ร่างของ Claude / ผลค้นจากเครื่องออฟฟิศ — ของพวกนั้นเป็นข้อมูลภายใน ไม่ออกเว็บ
+  //   2. ลิงก์ออกไปตรวจที่หน่วยงานเท่านั้น — ห้ามภาพผัง/iframe/ชั้นแผนที่ของหน่วยงาน (ดู NO_MAP ด้านบน)
+  //   3. `LEGAL` ("ใช้อ้างอิงทางกฎหมายไม่ได้") ขึ้นทุกครั้งที่วาดกล่องนี้ · มีคำอธิบายผังสี = `DISCLAIM` ขึ้นด้วย
+  //   4. ไม่มีข้อมูลผังสี = ยังไม่ได้ตรวจ **ไม่ใช่ "ไม่ผ่าน"** → วาดแค่ทางไปตรวจที่หน่วยงาน ไม่มีข้อความว่าขาดข้อมูล
+  //   5. ค่าผังสีที่ไม่รู้จัก = ไม่เดาสี (ถือว่าไม่มีผังสี)
+  var LEGAL = 'ข้อมูลผังเมืองบนหน้านี้ใช้อ้างอิงทางกฎหมายไม่ได้ เป็นข้อมูลเบื้องต้นที่ทีมงานอ่านจากผังเพื่อประกอบการตัดสินใจ ' +
+    'ก่อนซื้อ ก่อสร้าง หรือทำสัญญา ต้องตรวจกับสำนักงานโยธาธิการและผังเมืองจังหวัด หรือหน่วยงานท้องถิ่นทุกครั้ง';
+  var PIN_HOW = 'เว็บนี้ไม่แสดงภาพผังเมืองเอง คัดลอกพิกัดของแปลงแล้วนำไปค้นในระบบของหน่วยงาน (บางระบบต้องเข้าสู่ระบบก่อนค้นด้วยพิกัด)';
+  var NOPIN_HOW = 'เว็บนี้ไม่แสดงภาพผังเมืองเอง ค้นตำแหน่งของแปลงในระบบของหน่วยงานได้โดยตรง';
+
+  function zoneOf(key) {
+    for (var i = 0; i < ZONES.length; i++) if (ZONES[i].key === key) return ZONES[i];
+    return null;
+  }
+  // ลิงก์ทั่วประเทศขึ้นทุกแปลง · ลิงก์เฉพาะจังหวัดขึ้นเมื่อแปลงอยู่จังหวัดนั้น
+  function linksFor(province) {
+    var p = String(province || '').trim();
+    return CHECK_LINKS.filter(function (l) { return l.area === 'ทั่วประเทศ' || (p && l.area === p); });
+  }
+  // พิกัดที่ทีมปักหมุดเอง (land.pinLat/pinLng) — ทศนิยม 6 ตำแหน่ง (~10 ซม.) · ค่าไม่สมเหตุผล = ไม่มีปุ่ม
+  function pinText(lat, lng) {
+    if (lat == null || lng == null || lat === '' || lng === '') return '';
+    var a = Number(lat), b = Number(lng);
+    if (!isFinite(a) || !isFinite(b) || Math.abs(a) > 90 || Math.abs(b) > 180 || (a === 0 && b === 0)) return '';
+    return a.toFixed(6) + ', ' + b.toFixed(6);
+  }
+
+  // o = { zoneColor, zoning, province, lat, lng } · คืน '' ไม่ได้ — ทุกแปลงมีทางไปตรวจเสมอ
+  function plotHtml(o) {
+    o = o || {};
+    var z = zoneOf(o.zoneColor);
+    var V = w.NJVocab;
+    var short = z && V && V.zoneShort ? V.zoneShort(z.key) : '';
+    var plan = String(o.zoning || '').trim();
+    var pin = pinText(o.lat, o.lng);
+    var out = '';
+
+    if (z || plan) {
+      out += '<div class="ldz-team">';
+      if (z) {
+        var hex = hexOf(z.key);
+        var bg = hatchOf(z.key) ? 'repeating-linear-gradient(135deg,' + hex + ' 0 3px,#fff 3px 8px)' : hex;
+        out += '<div class="ldz-head"><span class="ldz-sw" aria-hidden="true" style="background:' + bg +
+            ';border-color:' + (z.key === 'other' ? '#8798A9' : hex) + '"></span>' +
+          // "อื่นๆ / นอกเขตผัง" ไม่มีชื่อสีของตัวเอง → หัวกล่องใช้ชื่อประเภทอย่างเดียว ไม่ขึ้นชื่อสีตามกฎกระทรวง
+          '<div><b>' + esc(short && z.key !== 'other' ? 'ผัง' + short + ' · ' + z.name : z.name) + '</b>' +
+          '<span class="ldz-by">ทีมงานอ่านผังเมืองแล้วบันทึกไว้' +
+            (z.key !== 'other' ? ' · ชื่อสีตามกฎกระทรวง: ' + esc(z.law) : '') + '</span></div></div>';
+      }
+      if (plan) out += '<p class="ldz-plan"><span class="ldz-k">ผังเมืองรวมที่ทีมบันทึก</span>' + esc(plan) + '</p>';
+      if (z) {
+        out += '<p><span class="ldz-k">ใช้ประโยชน์โดยทั่วไป</span>' + esc(z.use) + '</p>' +
+          '<p><span class="ldz-k">สิ่งที่มักถูกจำกัด</span>' + esc(z.watch) + '</p>' +
+          '<p class="ldz-warn">' + esc(DISCLAIM) + '</p>';
+      }
+      out += '</div>';
+    }
+
+    out += '<div class="ldz-check">' +
+      '<h3>ตรวจผังเมืองที่หน่วยงาน</h3>' +
+      '<p class="ldz-how">' + esc(pin ? PIN_HOW : NOPIN_HOW) + '</p>' +
+      (pin ? '<button type="button" class="ldz-copy" data-pin="' + esc(pin) + '">⧉ คัดลอกพิกัด ' +
+        '<span class="notranslate">' + esc(pin) + '</span></button>' : '') +
+      '<ul class="ldz-links">' + linksFor(o.province).map(function (l) {
+        return '<li><a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">' +
+          esc(l.name) + ' ↗</a><span>' + esc(l.area) +
+          (l.draft ? ' · <b class="ldz-draft">ร่าง ยังไม่มีผลบังคับใช้</b>' : '') + '</span></li>';
+      }).join('') + '</ul>' +
+      '<p class="ldz-legal">' + esc(LEGAL) + '</p>' +
+      '<p class="ldz-more"><a href="tools.html#zoning">อ่านความหมายผังสีทั้ง 12 ประเภท →</a>' +
+        '<a href="verify.html?topic=zoning#form">ให้ทีม NJ ตรวจผังเมืองของแปลงให้ →</a></p>' +
+    '</div>';
+    return '<div class="ldz">' + out + '</div>';
+  }
+
+  w.NJZoneGuide = { ZONES: ZONES, hexOf: hexOf, hatchOf: hatchOf, CHECK_LINKS: CHECK_LINKS, DISCLAIM: DISCLAIM, NO_MAP: NO_MAP, html: html, mount: mount,
+    LEGAL: LEGAL, zoneOf: zoneOf, linksFor: linksFor, pinText: pinText, plotHtml: plotHtml };
 })(typeof window !== 'undefined' ? window : this);
