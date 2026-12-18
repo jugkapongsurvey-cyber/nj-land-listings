@@ -429,6 +429,23 @@
     return html;
   }
 
+  // ---------- ผังเมืองรายแปลง (ขั้น 5 ระบบรับทรัพย์ · เจ้าของสั่ง 18 ธ.ค. 69) ----------
+  // ⚠️ วาดโดย NJZoneGuide.plotHtml (zoneguide.js) — อ่านแค่ zoneColor/zoning ที่ทีมกดบันทึกเอง + หมุดที่ทีมปัก
+  //    ห้ามส่ง zoneInfo หรือข้อมูลอื่นเข้าไป · ลิงก์ออกเท่านั้น ไม่มีภาพผังของหน่วยงาน (ดูหัวข้อใน zoneguide.js)
+  // ⚠️ ไม่มีผังสี = ยังไม่ได้ตรวจ ไม่ใช่ "ไม่ผ่าน" → หัวข้อเหลือแค่ทางไปตรวจที่หน่วยงาน
+  //    ห้องชุดที่ไม่มีข้อมูลผังสี = ไม่มีหัวข้อเลย (ผู้ซื้อห้องชุดไม่ได้ใช้ผังเมืองตัดสินใจ)
+  function zoneHas(L){
+    var Z=window.NJZoneGuide;
+    return !!((Z&&Z.zoneOf&&Z.zoneOf(L.zoneColor)) || String(L.zoning||'').trim());
+  }
+  function zoneTitle(l, L){ return zoneHas(L) ? 'ผังเมือง' : 'ตรวจผังเมืองของแปลงนี้'; }
+  function zoneBoxHtml(l, L){
+    var Z=window.NJZoneGuide;
+    if(!Z||!Z.plotHtml) return '';
+    if(isCondo(l)&&!zoneHas(L)) return '';
+    return Z.plotHtml({ zoneColor:L.zoneColor, zoning:L.zoning, province:L.province, lat:L.pinLat, lng:L.pinLng });
+  }
+
   // ---------- ราคาประเมินราชการ (ทุกแปลงที่ทีมตรวจแล้วบันทึกค่า · เจ้าของกิจการตัดสิน "ก แสดงทุกแปลง" 10 ต.ค. 2569) ----------
   // ⚠️ อ่านจาก l.appraisal ที่เซิร์ฟเวอร์ส่งมาเท่านั้น (null = ทีมยังไม่บันทึกค่า/รอบบัญชีสิ้นสุด → ไม่วาดอะไรเลย หน้าตาเดิมทุกไบต์)
   //    ยอดทั้งแปลงคิดที่เซิร์ฟเวอร์ ห้ามคูณเองในเบราว์เซอร์ (กติกาเดียวกับ pricePerWa) · ไม่มียอดทั้งแปลง = ไม่ขึ้นท่อนนั้น
@@ -1334,6 +1351,8 @@
           // ค่างวดสินเชื่อ — เฉพาะห้องชุดที่ขายและมีราคา · ⚠️ ไม่ฝังดอกเบี้ย/วงเงินธนาคารใด (ค่าตั้งต้นแก้ได้ · คำเตือนค่าประมาณห้ามถอด)
           (loanWanted(l) ? secHtml('ld-s-loan','ประมาณการค่างวดสินเชื่อ','<div id="ld-loan"></div>') : '')+
           secHtml('ld-s-spec','โครงสร้างและขนาดพื้นที่', specGridHtml(l,L,tier))+
+          // ผังเมืองรายแปลง (ขั้น 5 ระบบรับทรัพย์ · 18 ธ.ค. 69) — ผังสีที่ทีมบันทึก + ลิงก์ออกไปตรวจที่หน่วยงานเท่านั้น
+          secHtml('ld-s-zone', zoneTitle(l,L), zoneBoxHtml(l,L))+
           // รายละเอียดเต็ม — ย้ายมาจาก H1 (งานที่ 8) · ขึ้นเฉพาะเมื่อมีข้อความที่ต่างจากชื่อสั้น
           secHtml('ld-s-desc','รายละเอียดทรัพย์',
             (l.parcelInfo&&l.parcelInfo!==shortLabel(l)
@@ -1468,6 +1487,15 @@
       window.print();
     });
 
+    // ปุ่มคัดลอกพิกัด (กล่องผังเมือง) — ทางถอยเดียวกับปุ่มคัดลอกรหัส
+    var pinBtn=document.querySelector('.ldz-copy');
+    if(pinBtn) pinBtn.addEventListener('click', function(){
+      var pin=pinBtn.getAttribute('data-pin'), label=pinBtn.innerHTML;
+      var ok=function(){ pinBtn.textContent='✓ คัดลอกพิกัดแล้ว'; setTimeout(function(){ pinBtn.innerHTML=label; },2000); };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(pin).then(ok, function(){ prompt('คัดลอกพิกัดนี้ไว้', pin); });
+      } else prompt('คัดลอกพิกัดนี้ไว้', pin);
+    });
     // ปุ่มคัดลอกรหัสทรัพย์ — มีทางถอย 2 ชั้น เพราะ clipboard API ใช้ไม่ได้ทุกที่
     var copyBtn=document.getElementById('ld-code-copy');
     if(copyBtn) copyBtn.addEventListener('click', function(){
