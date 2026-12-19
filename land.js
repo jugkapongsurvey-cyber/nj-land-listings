@@ -381,13 +381,16 @@
     var fl=Number(L.floors)>0 ? L.floors : 0;
     if(!fl){ var sf=specOf(l,'floors'); if(sf){ fl=sf.v; owner=true; } }
     if(fl) out.push(['floors', String(fl), 'ชั้น']);
-    if(L.frontage) out.push(['front', L.frontage, 'หน้ากว้างโดยประมาณ']);
+    if(L.frontage) out.push(['front', metres(L.frontage), 'หน้ากว้างโดยประมาณ']);
     if(!out.length) return '';
     return '<ul class="ld-stats">'+out.map(function(s){
       return '<li class="ld-stat">'+ico(s[0])+'<b>'+esc(s[1])+'</b><span>'+esc(s[2])+'</span></li>';
     }).join('')+'</ul>'+
     (owner?'<p class="ld-stats-src">พื้นที่ใช้สอย · ห้อง · ที่จอดรถ: '+esc(specNote(l))+'</p>':'');
   }
+
+  // ช่องหน้ากว้างทีมพิมพ์เอง · พิมพ์เลขเปล่า ("6") = เมตร ตามตัวอย่างในช่องกรอก ("เช่น 40 ม.")
+  function metres(v){ return /^\s*\d+(\.\d+)?\s*$/.test(String(v)) ? String(v).trim()+' ม.' : v; }
 
   // ---------- โครงสร้างและขนาดพื้นที่ ----------
   // สองกลุ่มแยกกันชัดเจน: สิ่งที่ทีมงานบันทึก (land.*) กับสิ่งที่เจ้าของแจ้ง (specs)
@@ -400,7 +403,7 @@
     if(measured) team.push(['เนื้อที่วัดจริง', areaTh(measured)]);
     if(L.deedArea) team.push(['เนื้อที่ตามโฉนด', areaTh(L.deedArea)]);
     if(Number(l.totalWa)>0) team.push(['เนื้อที่รวม', Number(l.totalWa).toLocaleString('th-TH')+' ตร.ว.']);
-    if(L.frontage) team.push(['หน้ากว้างโดยประมาณ', L.frontage]);
+    if(L.frontage) team.push(['หน้ากว้างโดยประมาณ', metres(L.frontage)]);
     if(L.deedType&&V.DEED_TH&&V.DEED_TH[L.deedType]) team.push(['เอกสารสิทธิ์', V.DEED_TH[L.deedType]]);
     if(L.zoneColor&&V.zoneShort) team.push(['ผังสีผังเมือง', V.zoneShort(L.zoneColor), V.ZONE_HEX&&V.ZONE_HEX[L.zoneColor]]);
     if(L.zoning) team.push(['ผังเมืองรวม', L.zoning]);
@@ -573,12 +576,12 @@
       return '<div class="ld-crow'+(st==='none'?' dim':'')+'">'+ico+'<div><b>'+esc(c.t)+'</b>'+note+'</div>'+val+'</div>';
     }).join('');
     var when=thaiDate(L.verifiedAt);
-    var by=L.verifiedBy?(' โดย '+esc(L.verifiedBy)):'';
+    var by=L.verifiedBy?(' โดย '+esc(String(L.verifiedBy).replace(/เเ/g,'แ'))):'';
     // สรุปตรวจแล้ว/ยังไม่ตรวจ — บอกตรงๆ ว่ายังเหลือหัวข้อไหน (ยังไม่ตรวจ ≠ ไม่มีปัญหา)
     var sum='<p class="ld-tier-sum">ตรวจแล้ว <b>'+done+'</b> จาก '+CHECKS.length+' หัวข้อ'+
       (done<CHECKS.length?' · ยังไม่ตรวจ '+(CHECKS.length-done)+' หัวข้อ (ยังไม่ตรวจ ไม่ได้แปลว่าไม่มีประเด็น)':'')+'</p>';
     return '<section class="ld-tier t2">'+
-      '<div class="ld-tier-h"><b>✓ ระดับ 2 — ตรวจสอบเชิงลึกแล้ว</b><em>ใบอนุญาต 351</em></div>'+
+      '<div class="ld-tier-h"><b>✓ ผลตรวจรายหัวข้อโดย NJ</b><em>ใบอนุญาต 351</em></div>'+
       sum+
       rows+
       '<p class="ld-tier-foot">'+
@@ -721,7 +724,7 @@
       return '<div class="ld-crow dim"><span class="ld-ico none">—</span><div><b>'+esc(u[0])+'</b><span>'+esc(u[1])+'</span></div></div>';
     }).join('');
     return '<section class="ld-tier t1">'+
-      '<div class="ld-tier-h"><b>◐ ระดับ 1 — ข้อมูลเบื้องต้น</b><em>ยังไม่รังวัด</em></div>'+
+      '<div class="ld-tier-h"><b>◐ ข้อมูลเบื้องต้น</b><em>ยังไม่รังวัด</em></div>'+
       kHtml+uHtml+
       '<p class="ld-tier-foot">เราแสดงเฉพาะสิ่งที่ตรวจสอบได้จริง — ช่องที่ขึ้น “—” หมายถึง<b>ยังไม่ได้ตรวจ</b> ไม่ใช่ “ไม่มีปัญหา”</p>'+
       '<div class="ld-upsell">'+

@@ -285,5 +285,17 @@ Object.keys(cardPages).forEach(page => {
 ok('.ld-rel-grid ใช้ minmax(0,1fr) (การ์ดไม่ดันตะแกรงล้นจอ)', /\.ld-rel-grid \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/.test(read('land.css')));
 ok('⭐ หน้านโยบาย: หัวข้อ .lg-body h2 ชิดซ้าย (.cs-h2 ตั้งกลางไว้)', /\.lg-body h2 \{[^}]*text-align: left/.test(read('legal.css')));
 
+// ---------------------------------------------------------------------------
+console.log('\n4) บั๊กมือถือ 19 ธ.ค. 2569 (เมนูล่าง · ป้ายทับราคา · แชทบังปุ่มโทร · แผงตัวกรอง · คำว่า "ระดับ 2")');
+const css = f => noComments(read(f));
+ok('⭐ กล่องแปลภาษา .njl-t ไม่รับสไตล์ span ของหน้า', /span\.njl-t\{display:contents!important;font:inherit!important;color:inherit!important/.test(css('nj-lang.css')));
+ok('ป้ายบนการ์ดแนวนอนไม่กว้างเกินช่องรูป', /\.is-compact \.card-badges\{[^}]*flex-direction:column[^}]*max-width:108px/.test(css('listingcard.css')));
+ok('หน้าแปลงมีคลาส page-land', /<body class="page-land">/.test(read('land.html')));
+ok('ปุ่มแชทอยู่เหนือแถบ ทักไลน์/โทร', /\.page-land \.njchat-launcher\{ bottom:calc\(145px/.test(css('njchat.css')));
+ok('แผงตัวกรองไม่มี padding ล่างใต้ปุ่ม sticky', /body\.ls-js \.ls-filters \{ padding-bottom: 0; \}/.test(css('listings.css')));
+ok('⭐ ป้ายระดับข้อมูลของประกาศไม่ใช้เลข "ระดับ 1/2" (เลขนั้นเป็นของบันไดการตรวจสอบ)',
+  !['land.js', 'comparepage.js'].some(f => /<b>[^<']*ระดับ [12] — /.test(read(f))));
+ok('ยังไม่ได้ตรวจ = ไม่ขึ้นวันที่/ชื่อผู้ตรวจ', /lv\.by && st\.cls !== 'none'/.test(read('verified.js')));
+
 console.log('\n' + (fail ? '❌' : '✅') + ' mobilefix: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);

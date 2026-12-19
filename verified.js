@@ -87,8 +87,9 @@
   function rowHtml(def, lv) {
     var st = stateOf(lv);
     var meta = [];
-    if (lv && lv.at) meta.push('ตรวจเมื่อ ' + thaiDate(lv.at));
-    if (lv && lv.by) meta.push('โดย ' + lv.by);
+    // ⚠️ ยังไม่ได้ตรวจ = ห้ามขึ้นวันที่/ชื่อผู้ตรวจ ถึงข้อมูลจะมีค้างอยู่ (อ่านแล้วเหมือนตรวจแล้ว)
+    if (lv && lv.at && st.cls !== 'none') meta.push('ตรวจเมื่อ ' + thaiDate(lv.at));
+    if (lv && lv.by && st.cls !== 'none') meta.push('โดย ' + String(lv.by).replace(/เเ/g, 'แ'));
     if (lv && lv.hasRef) meta.push('อ้างอิงเลขงานในระบบ');
     var expiry = '';
     if (lv && lv.until && lv.status === 'passed') {

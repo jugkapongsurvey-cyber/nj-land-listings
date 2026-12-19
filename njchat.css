@@ -47,6 +47,8 @@
 @media (max-width:640px){
   .njchat-launcher{ bottom:calc(84px + env(safe-area-inset-bottom)); right:12px; }
   .page-consign .njchat-launcher, .page-verify .njchat-launcher, .page-wanted .njchat-launcher{ bottom:calc(88px + env(safe-area-inset-bottom)); }
+  /* หน้าแปลงมีแถบ "ทักไลน์ / โทร" (.ld-sticky · bottom 69px + แบนเนอร์คุกกี้) — ปุ่มแชทต้องอยู่เหนือแถบ ไม่บังปุ่มโทร */
+  .page-land .njchat-launcher{ bottom:calc(145px + var(--nj-consent-h, 0px) + env(safe-area-inset-bottom)); }
 }
 @media print{ .njchat-launcher, .njchat-panel{ display:none !important; } }
 
