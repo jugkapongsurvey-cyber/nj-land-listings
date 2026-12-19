@@ -853,3 +853,20 @@ a.ld-btn.ownph{text-decoration:none;font-size:17px;letter-spacing:.3px}
 button.ld-sticky-btn{border:none;background:transparent;font-family:inherit;cursor:pointer}
 .ld-sticky-btn.tel[data-ownphone]{border:1px solid rgba(255,255,255,.55)}
 @media print{.ld-ownphone button{display:none}}
+
+/* ---------- สรุปผลตรวจใต้ราคา (checkSumHtml · 19 ธ.ค. 69) ---------- */
+.ld-sum{margin:12px 0;padding:12px 14px;border:1px solid var(--nj-border);border-radius:var(--nj-radius-lg);background:var(--nj-white)}
+.ld-sum-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;margin:0 0 8px;font-size:15px;color:#0B2549}
+.ld-sum-h span{font-size:12.5px;color:#5B6B7C}
+.ld-sum-g{margin-top:8px}
+.ld-sum-g > b{display:block;font-size:12px;margin-bottom:4px}
+.ld-sum-g ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.ld-sum-g li{font-size:12.5px;padding:3px 9px;border-radius:999px}
+.ld-sum-g.care > b{color:#b45309}
+.ld-sum-g.care li{background:#fff4e5;color:#92400e}
+.ld-sum-g.good > b{color:#15803d}
+.ld-sum-g.good li{background:#e8f7ee;color:#166534}
+.ld-sum-none{margin:8px 0 0;font-size:12.5px;color:#5B6B7C}
+.ld-sum-lv{margin-top:8px}
+.ld-sum-more{display:inline-block;margin-top:6px;padding:6px 0;font-size:13.5px;font-weight:600;color:var(--nj-navy-600);text-decoration:underline;text-underline-offset:3px}
+#ld-s-check{scroll-margin-top:80px}
