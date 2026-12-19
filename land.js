@@ -546,14 +546,46 @@
 
   // ---------- หัวข้อพับได้ ----------
   // <details open> — เปิดไว้ทุกหัวข้อตั้งแต่แรก (ผู้ซื้อต้องเห็นข้อมูลโดยไม่ต้องกด) แค่พับเก็บได้
+  // ยกเว้นเครื่องคำนวณค่าโอน: ยังเป็นหัวข้อแรกแต่พับไว้ (เจ้าของสั่ง 19 ธ.ค. 69 — กางอยู่แล้วดันผลตรวจลงไปหลายจอ)
   // ⚠️ ตอนสั่งพิมพ์ต้องกางทุกหัวข้อ (ดู beforeprint ใน render) ไม่งั้นหัวข้อที่พับไว้หายจาก PDF
   // ⚠️ body ว่าง = ไม่วาดหัวข้อเลย (กติกาข้อ 5) ห้ามวาดหัวข้อเปล่าพร้อมข้อความ "ยังไม่มีข้อมูล"
-  function secHtml(id, title, body){
+  function secHtml(id, title, body, closed){
     if(!body) return '';
-    return '<details class="ld-sec" id="'+id+'" open>'+
+    return '<details class="ld-sec" id="'+id+'"'+(closed?'':' open')+'>'+
       '<summary><h2>'+esc(title)+'</h2><span class="ld-sec-ico" aria-hidden="true"></span></summary>'+
       '<div class="ld-sec-b">'+body+'</div>'+
     '</details>';
+  }
+
+  // ---------- สรุปผลตรวจใต้ราคา (19 ธ.ค. 69) ----------
+  // ⚠️ อ่านสถานะจาก NJHealth.topic() ตัวเดียวกับตารางเต็มข้างล่าง — ห้ามคิดสถานะเองที่นี่ (สองที่จะขัดกัน)
+  // ⚠️ รายหัวข้อขึ้นเฉพาะแปลงที่ทีมตรวจแล้ว (tier 2 · กติกาข้อ 10) · ไม่มีอะไรตรวจ = ไม่วาดกล่อง (กติกาข้อ 5)
+  // ⚠️ ข้อที่ต้องดูเพิ่มขึ้นก่อนเสมอ และข้อที่ยังไม่ตรวจต้องนับให้เห็น ไม่ซ่อน (ยังไม่ตรวจ ≠ ไม่มีปัญหา)
+  function checkSumHtml(L, tier){
+    var good=[], care=[], none=0;
+    if(tier===2 && window.NJHealth && NJHealth.topic){
+      CHECKS.forEach(function(c){
+        var st=NJHealth.topic(L,c.k).state;
+        if(st==='ok') good.push(c.t); else if(st==='none') none++; else care.push(c.t);
+      });
+    }
+    var badge=window.NJVerified ? NJVerified.badgeHtml(L.verify) : '';
+    var done=good.length+care.length;
+    if(!done && !badge) return '';
+    var group=function(cls, ico, head, list){
+      return list.length ? '<div class="ld-sum-g '+cls+'"><b>'+head+'</b><ul>'+
+        list.map(function(t){ return '<li><span aria-hidden="true">'+ico+'</span> '+esc(t)+'</li>'; }).join('')+'</ul></div>' : '';
+    };
+    var when=thaiDate(L.verifiedAt);
+    return '<div class="ld-sum">'+
+      '<p class="ld-sum-h"><b>สรุปผลตรวจแปลงนี้</b>'+
+        (done ? '<span>ตรวจแล้ว '+done+' จาก '+CHECKS.length+' หัวข้อ'+(when?' · '+esc(when):'')+'</span>' : '')+'</p>'+
+      group('care', '!', 'ต้องดูเพิ่มก่อนตัดสินใจ', care)+
+      group('good', '✓', 'ตรวจแล้ว ไม่พบประเด็นสำคัญ', good)+
+      (done && none ? '<p class="ld-sum-none">ยังไม่ได้ตรวจ '+none+' หัวข้อ</p>' : '')+
+      (badge ? '<div class="ld-sum-lv">'+badge+'</div>' : '')+
+      '<a class="ld-sum-more" href="#ld-s-check">ดูผลตรวจและรายละเอียดทั้งหมด ↓</a>'+
+    '</div>';
   }
 
   // ⚠️ ทุกแถวผ่าน NJHealth.topic() — ตัวเดียวกับรายงานสุขภาพแปลง (health.js) สองแผงจึงไม่ขัดกันเอง
@@ -1338,6 +1370,7 @@
           // ข้อความเต็มไม่ได้หายไปไหน — ย้ายลงไปเป็นหัวข้อ "รายละเอียดทรัพย์" แทน
           '<h1 class="ld-title">'+esc(shortLabel(l))+'</h1>'+
           (L.locality?'<div class="ld-loc">📍 '+esc(L.locality)+'</div>':'')+
+          checkSumHtml(L,tier)+
           listedLine(l)+
           preSurveyHtml(l)+
           statsHtml(l,L,tier)+
@@ -1350,7 +1383,7 @@
         '<div class="ld-content">'+
           // ประกาศเช่า: กล่องเงื่อนไขการเช่าขึ้นแทนเครื่องคำนวณค่าโอน (ค่าโอน/ภาษีเป็นเรื่องของการซื้อขาย · 11 ต.ค. 69)
           (isRent(l) ? secHtml('ld-s-rent','เงื่อนไขการเช่า', rentTermsHtml(l))
-                     : secHtml('ld-s-fee','ประมาณการค่าใช้จ่ายวันโอน','<div id="ld-fee"></div>'))+
+                     : secHtml('ld-s-fee','ประมาณการค่าใช้จ่ายวันโอน','<div id="ld-fee"></div>', true))+
           // ค่างวดสินเชื่อ — เฉพาะห้องชุดที่ขายและมีราคา · ⚠️ ไม่ฝังดอกเบี้ย/วงเงินธนาคารใด (ค่าตั้งต้นแก้ได้ · คำเตือนค่าประมาณห้ามถอด)
           (loanWanted(l) ? secHtml('ld-s-loan','ประมาณการค่างวดสินเชื่อ','<div id="ld-loan"></div>') : '')+
           secHtml('ld-s-spec','โครงสร้างและขนาดพื้นที่', specGridHtml(l,L,tier))+

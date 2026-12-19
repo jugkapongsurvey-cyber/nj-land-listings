@@ -187,7 +187,8 @@ console.log('\n10) หน้าแปลงรุ่น 2 (2026-09-27 · โม�
 {
   const css = read('land.css');
   const sv = read('njservices.js');
-  ok('⭐ หัวข้อพับได้เปิดไว้ตั้งแต่แรก (บอตและคนพิมพ์ต้องเห็นครบ)', /<details class="ld-sec" id="'\+id\+'" open>/.test(land));
+  // ⚠️ ยกเว้นเครื่องคำนวณค่าโอนหัวข้อเดียว (เจ้าของสั่ง 19 ธ.ค. 69) · เนื้อหายังอยู่ในหน้าครบ และ beforeprint กางก่อนพิมพ์
+  ok('⭐ หัวข้อพับได้เปิดไว้ตั้งแต่แรก ยกเว้นเครื่องคำนวณค่าโอน', land.includes("(closed?'':' open')") && (land.match(/secHtml\([^\n]*, true\)\)\+/g) || []).length === 1);
   ok('⭐ beforeprint กางทุกหัวข้อก่อนพิมพ์', /beforeprint[\s\S]{0,160}details\.ld-sec[\s\S]{0,80}open\s*=\s*true/.test(land));
   ok('⭐ ข้อมูลจากเจ้าของมีป้ายบอกที่มาว่าทีมยังไม่ได้ตรวจ', /เจ้าของทรัพย์/.test(land) && /ยังไม่ได้ตรวจสอบ/.test(land));
   ok('⭐ ป้ายที่มาแยกตาม source — ทีมบันทึก vs เจ้าของกรอก (ทั้งสองแบบบอกว่ายังไม่ได้ตรวจวัด)',
@@ -202,6 +203,27 @@ console.log('\n10) หน้าแปลงรุ่น 2 (2026-09-27 · โม�
   ok('⭐ ปุ่มเหตุผลเป็น button ไม่ใช่ checkbox (ไม่ปนกับรายการบริการ)', /<button type="button" class="njsv-why-b"/.test(sv));
   ok('ไฟล์ย่อพัง = ถอยไปต้นฉบับ (ดักเฟส capture)', /addEventListener\('error'[\s\S]{0,400}\}, true\)/.test(card));
   ok('⭐ หน้าแปลงสแตติกได้ <base href="/">', /<base href="\/">/.test(read('build/properties.js')));
+}
+
+// ---------------------------------------------------------------------------
+console.log('\nสรุปผลตรวจใต้ราคา + เครื่องคำนวณพับไว้ (19 ธ.ค. 69)');
+{
+  const src = land.slice(land.indexOf('function checkSumHtml'), land.indexOf('function tier2Html')).replace(/\/\/[^\n]*\n/g, '\n');
+  const CHECKS = [{ k: 'a', t: 'หัวข้อเอ' }, { k: 'b', t: 'หัวข้อบี' }, { k: 'c', t: 'หัวข้อซี' }];
+  const run = (states, tier, badge) => {
+    const H = { topic: (L, k) => ({ state: states[k] || 'none' }) };
+    const V = { badgeHtml: () => badge || '' };
+    return new Function('window', 'NJHealth', 'NJVerified', 'CHECKS', 'thaiDate', 'esc', src + '; return checkSumHtml;')(
+      { NJHealth: H, NJVerified: V }, H, V, CHECKS, () => '', x => x)({}, tier);
+  };
+  const h = run({ a: 'ok', b: 'warn' }, 2);
+  ok('⭐ ข้อที่ต้องดูเพิ่มขึ้นก่อนข้อที่ผ่าน', h.indexOf('หัวข้อบี') >= 0 && h.indexOf('หัวข้อบี') < h.indexOf('หัวข้อเอ'), h);
+  ok('⭐ ข้อที่ยังไม่ตรวจถูกนับให้เห็น ไม่ขึ้นเป็นผ่าน', h.includes('ยังไม่ได้ตรวจ 1 หัวข้อ') && !h.includes('หัวข้อซี'), h);
+  ok('บอกจำนวนที่ตรวจแล้ว', h.includes('ตรวจแล้ว 2 จาก 3 หัวข้อ'), h);
+  ok('⭐ ประกาศระดับข้อมูลเบื้องต้นไม่ขึ้นผลตรวจรายหัวข้อ', run({ a: 'ok' }, 1) === '');
+  ok('ไม่มีอะไรตรวจเลย = ไม่วาดกล่อง', run({}, 2) === '');
+  ok('สรุปอยู่ในหัวประกาศ ก่อนหัวข้อพับ', land.indexOf('checkSumHtml(L,tier)+') > 0 && land.indexOf('checkSumHtml(L,tier)+') < land.indexOf("secHtml('ld-s-fee'"));
+  ok('⭐ เครื่องคำนวณค่าโอนพับไว้ แต่ยังเป็นหัวข้อแรก', /secHtml\('ld-s-fee',[^\n]*, true\)\)\+/.test(land));
 }
 
 console.log('\n' + (fail ? '❌' : '✅') + ' detail: ผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
