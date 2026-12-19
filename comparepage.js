@@ -113,8 +113,8 @@
       ['ความน่าเชื่อถือของข้อมูล', function (x) {
         // กติกาข้อ 10 — สองระดับนี้ห้ามแสดงปนกัน และระดับ 1 ห้ามขึ้นคำว่า "ตรวจสอบโดย NJ"
         return x.tier === 2
-          ? '<b>✓ ระดับ 2 — ตรวจสอบโดย NJ แล้ว</b><br><span class="njcmp-none">ผลตรวจรายหัวข้อดูได้ในหน้าแปลง</span>'
-          : '<b>◐ ระดับ 1 — ข้อมูลเบื้องต้น</b><br><span class="njcmp-none">ยังไม่ผ่านการตรวจสอบโดย NJ</span>';
+          ? '<b>✓ ตรวจสอบโดย NJ แล้ว</b><br><span class="njcmp-none">ผลตรวจรายหัวข้อดูได้ในหน้าแปลง</span>'
+          : '<b>◐ ข้อมูลเบื้องต้น</b><br><span class="njcmp-none">ยังไม่ผ่านการตรวจสอบโดย NJ</span>';
       }],
       // ---- แถวของระลอก Phase 2 — บันไดการตรวจสอบ 2 ระดับ · รายงานสุขภาพแปลง ----
       // ⚠️ ทุกแถวอ่านจากข้อมูลที่เซิร์ฟเวอร์ส่งมาเท่านั้น ไม่มีการเดาหรือให้คะแนนเอง
@@ -200,7 +200,7 @@
         if (Number(L.roadLanes) > 0) bits.push(Number(L.roadLanes) + ' ช่องจราจร');
         return bits.length ? esc(bits.join(' · ')) : DASH;
       }],
-      ['หน้ากว้างโดยประมาณ', function (x) { return val(landOf(x).frontage); }],
+      ['หน้ากว้างโดยประมาณ', function (x) { return val(String(landOf(x).frontage || '').replace(/^\s*(\d+(\.\d+)?)\s*$/, '$1 ม.')); }],
       ['หน้ากว้าง × ลึก (จากรายงานสุขภาพ)', function (x) {
         var h = fullLand(x).health;
         if (!h || (h.widthM == null && h.depthM == null)) return DASH;

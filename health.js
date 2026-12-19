@@ -199,7 +199,7 @@
       out.push(row('ความกว้างและความยาว', 'ok', wl.join(' · '),
         'ค่าโดยประมาณจากการตรวจของทีมงาน ไม่ใช่ค่ารังวัดที่ใช้อ้างอิงทางกฎหมาย'));
     } else if (L.frontage) {
-      out.push(row('ความกว้างและความยาว', 'warn', 'หน้ากว้างประมาณ ' + L.frontage,
+      out.push(row('ความกว้างและความยาว', 'warn', 'หน้ากว้างประมาณ ' + String(L.frontage).replace(/^\s*(\d+(\.\d+)?)\s*$/, '$1 ม.'),
         'มีเฉพาะหน้ากว้าง ยังไม่ได้วัดความลึก'));
     } else {
       out.push(row('ความกว้างและความยาว', 'none', '', GREY_NOTE));
@@ -291,7 +291,7 @@
 
     // 14 วันที่ตรวจล่าสุดและเอกสารอ้างอิง
     if (H.at) {
-      var who = H.by ? (' โดย ' + H.by) : '';
+      var who = H.by ? (' โดย ' + String(H.by).replace(/เเ/g, 'แ')) : '';
       out.push(row('วันที่ตรวจข้อมูลล่าสุด', 'ok',
         (w.NJVerified ? w.NJVerified.thaiDate(H.at) : H.at) + who,
         (H.refs && H.refs.length)

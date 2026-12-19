@@ -20,6 +20,9 @@
 html.njl-busy .njl-btn{opacity:.6;cursor:progress}
 /* ชื่อแบรนด์ที่ nj-lang.js ห่อไว้ — contents = ไม่แยกเป็นกล่องของตัวเอง (ในลิงก์ที่เป็น flex ช่องว่างหน้า ↗ เคยหาย) */
 .njl-t,.njl-b{display:contents}
+/* ⚠️ .njl-t คือกล่องที่ nj-lang.js ห่อข้อความเปล่าไว้แปล — กติกาของหน้าที่เขียนว่า `X span{…}` (เช่น ไอคอนเมนูล่าง 20px)
+   ต้องไม่มีผลกับมัน ไม่งั้นข้อความเมนูกลายเป็นขนาดไอคอนแล้วซ้อนกัน (เจอจริง 19 ธ.ค. 69 · listings/land บนมือถือ) */
+span.njl-t{display:contents!important;font:inherit!important;color:inherit!important;letter-spacing:inherit!important}
 /* โหมดแปล: ข้อความอังกฤษ/จีนยาวกว่าไทย → ส่วนที่ตั้ง nowrap ไว้สำหรับไทยดันหน้าล้นแนวนอนบนมือถือ (เจอที่หน้าแรก NJ 375px กว้าง 608) */
 html.translated-ltr body{overflow-wrap:break-word}
 html.translated-ltr body :not(pre):not(code){white-space:normal!important}

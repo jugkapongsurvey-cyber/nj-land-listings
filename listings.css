@@ -207,7 +207,9 @@ body.ls-js .ls-sheet-head {
 /* ช่องในแผงเรียงสองคอลัมน์ ไม่ใช่บีบให้เตี้ยจนกดยาก */
 body.ls-js .ls-field { min-width: 0; flex: 1 1 calc(50% - 6px); }
 body.ls-js .ls-field.ls-grow { flex: 1 1 100%; }
-body.ls-js .ls-actions { position: sticky; bottom: 0; background: var(--nj-white); padding-top: var(--nj-space-3); }
+/* ⚠️ แผงต้องไม่มี padding ล่างเอง — ปุ่มแบบ sticky หยุดเหนือ padding แล้วช่องติ๊กโผล่ในแถบใต้ปุ่ม (เจอจริง 19 ธ.ค. 69) */
+body.ls-js .ls-filters { padding-bottom: 0; }
+body.ls-js .ls-actions { position: sticky; bottom: 0; z-index: 1; background: var(--nj-white); padding-top: var(--nj-space-3); padding-bottom: calc(var(--nj-space-5) + env(safe-area-inset-bottom, 0px)); }
 body.ls-js .ls-saved { margin-right: 0; flex: 1 1 100%; }
 body.ls-js .ls-actions .post-btn,
 body.ls-js .ls-actions .outline-btn { flex: 1 1 auto; text-align: center; min-height: 44px; }

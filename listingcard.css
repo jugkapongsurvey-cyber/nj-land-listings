@@ -196,7 +196,8 @@
    *    (เจอจริง 11 ต.ค. 69 · การ์ดมีรูปไม่เป็นเพราะ <img> อยู่ใน flow) → ให้อยู่ในช่องรูปของตัวเอง
    *    relative ไว้ให้ลายเส้น ::after ยึดกรอบนี้ ไม่ใช่การ์ด */
   .land-card.is-compact .fallback-land{position:relative;inset:auto;width:100%;height:100%;min-height:112px;overflow:hidden}
-  .land-card.is-compact .card-badges{left:6px;top:6px}
+  /* ⚠️ ช่องรูปกว้าง 120px — ป้ายต้องเรียงลงมาและห้ามกว้างเกินช่องรูป ไม่งั้นทับราคา (เจอจริง 19 ธ.ค. 69) */
+  .land-card.is-compact .card-badges{left:6px;top:6px;flex-direction:column;align-items:flex-start;gap:4px;max-width:108px}
   .land-card.is-compact .njsave-btn,
   .land-card.is-compact .njcmp-btn{bottom:8px;font-size:11px;padding:5px 9px 5px 7px}
   .land-card.is-compact .njsave-btn{left:auto;right:92px}
@@ -217,8 +218,7 @@
   .land-card.is-compact .card-agent > div{display:none}
   .land-card.is-compact .contact-mini a{width:28px;height:28px;font-size:12px}
   .land-card.is-compact .card-title{font-size:13px}
-  .land-card.is-compact .card-badges{left:6px;top:6px}
-  .land-card.is-compact .badge{font-size:10.5px;padding:3px 6px}
+  .land-card.is-compact .badge{font-size:10.5px;padding:3px 6px;max-width:100%;white-space:normal}
   /* ป้ายระดับการตรวจสอบต้องเห็นบนการ์ดมือถือด้วย (เจ้าของสั่ง 1 ต.ค. 69 · เดิมซ่อนทั้งแถว)
      ชื่อระดับ 2 ยาว จึงย่อตัวอักษรและให้ขึ้นบรรทัดใหม่ในช่องข้อความ ⚠️ ห้ามกลับไปซ่อน .card-marks */
   .land-card.is-compact .card-marks{margin-top:2px}
@@ -242,6 +242,7 @@
  * รูป 120px กินเกือบครึ่งการ์ด ข้อความขวาเหลือราว 150px ย่อรูปลงเหลือ 100px ให้ข้อความหายใจได้ */
 @media (max-width:360px){
   .land-card.is-compact{grid-template-columns:100px minmax(0,1fr)}
+  .land-card.is-compact .card-badges{max-width:88px}
   .land-card.is-compact .card-body{padding-left:10px;padding-right:10px}
   .land-card.is-compact .card-price b{font-size:17px}
 }
