@@ -114,6 +114,35 @@
     return [v.source, v.medium, v.campaign].filter(Boolean).join(' / ').slice(0, 60);
   }
 
+  // ---------- ส่งที่มาต่อไปหน้าบัญชีเจ้าของทรัพย์ (app.njteedinsure.com) ----------
+  //
+  // หน้านั้นคนละโดเมน อ่าน localStorage ของเว็บนี้ไม่ได้ — แนบไปใน #hash ของลิงก์ตอนกด
+  // (hash ไม่ถูกส่งถึงเซิร์ฟเวอร์ตอนเปิดหน้า) · ก้อนเดียวกับที่ฟอร์มบนเว็บนี้แนบ ไม่มีข้อมูลส่วนบุคคล
+  var SELLER = /^https:\/\/app\.njteedinsure\.com\/seller\.html(?=$|[?#])/;
+  function sellerUrl(url) {
+    var u = String(url || '');
+    if (!SELLER.test(u)) return u;
+    var first = readJson(K_FIRST);
+    var last  = readJson(K_LAST);
+    if (!first && !last) return u;
+    var at = u.indexOf('#');
+    var parts = (at < 0 ? '' : u.slice(at + 1)).split('&').filter(function (p) { return p && p.indexOf('src=') !== 0; });
+    parts.push('src=' + encodeURIComponent(JSON.stringify({ first: first || undefined, last: last || undefined })));
+    return (at < 0 ? u : u.slice(0, at)) + '#' + parts.join('&');
+  }
+  // ดักตอนกด ไม่ต้องแก้ลิงก์ทีละหน้า · pointerdown ครอบคลิกกลาง/เปิดแท็บใหม่ · click ครอบแป้นพิมพ์
+  function onPress(e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href');
+    var next = sellerUrl(href);
+    if (next !== href) a.setAttribute('href', next);
+  }
+
   boot();
-  window.NJAttrib = { value: value, refText: refText };
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('pointerdown', onPress, true);
+    document.addEventListener('click', onPress, true);
+  }
+  window.NJAttrib = { value: value, refText: refText, sellerUrl: sellerUrl };
 })();

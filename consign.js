@@ -685,7 +685,9 @@ function gateOn() {
 }
 function gateUrl(tab) {
   var key = SVC ? SVC.current() : '';
-  return NJ_API_BASE + '/seller.html#start=consign&svc=' + encodeURIComponent(key) + (tab ? '&tab=' + tab : '');
+  var url = NJ_API_BASE + '/seller.html#start=consign&svc=' + encodeURIComponent(key) + (tab ? '&tab=' + tab : '');
+  // ที่มาของลูกค้าตามไปด้วย (คนละโดเมน) — จำเป็นเมื่อพาไปด้วย location.href ซึ่ง attrib.js ดักคลิกไม่ได้
+  return window.NJAttrib && window.NJAttrib.sellerUrl ? window.NJAttrib.sellerUrl(url) : url;
 }
 function renderGate() {
   var form = $('consign-form'), gate = $('cs-gate');
