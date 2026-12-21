@@ -34,6 +34,10 @@ Disallow: /partner-apply.html?*t=
 # (หน้านี้ประกาศ noindex ไว้ในตัวหน้าด้วยอีกชั้น · หน้า packages.html ยังให้เก็บได้ตามปกติ)
 Disallow: /package-order.html
 
+# ลิงก์รวมแปลงที่ทีมส่งให้ลูกค้า — ลิงก์มีโทเคนของลูกค้ารายนั้น
+# (หน้านี้ประกาศ noindex ไว้ในตัวหน้าด้วยอีกชั้น)
+Disallow: /shortlist.html
+
 # แผนผังเว็บแยกหลายไฟล์ — Google รับหลายบรรทัดได้
 #   sitemap.xml            = หน้าคงที่ของเว็บ (สร้างด้วย build/sitemap.js)
 #   sitemaps/properties.xml = หน้าแปลงรายแปลง (สร้างด้วย build/properties.js จากข้อมูลจริง)

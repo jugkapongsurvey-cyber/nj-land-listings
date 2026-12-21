@@ -1,0 +1,49 @@
+/* หน้าลิงก์รวมแปลงที่ทีมงานส่งให้ลูกค้า (shortlist.html) — การ์ดใช้ listingcard.css ตัวกลาง */
+.slp-main{ max-width:1180px; margin:0 auto; padding:24px 20px 96px; font-family:inherit; }
+.slp-h1{ font-size:26px; line-height:1.4; font-weight:700; color:#0B2549; margin:0 0 6px; overflow-wrap:anywhere; }
+.slp-msg{ font-size:15px; line-height:1.75; color:#33496B; margin:0 0 6px; white-space:pre-line; overflow-wrap:anywhere; max-width:760px; }
+.slp-meta{ font-size:13.5px; color:#5A7091; margin:0 0 16px; }
+.slp-team{ background:#FFF4E5; color:#8A4B08; border-radius:10px; padding:10px 14px; font-size:14px; margin:0 0 16px; }
+.slp-note{ color:#5A7091; font-size:15px; padding:28px 0; }
+.slp-main [hidden]{ display:none !important; }
+
+.slp-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
+.slp-cell{ display:flex; flex-direction:column; min-width:0; }
+.slp-cell .land-card{ flex:1; }
+.slp-pick{
+  margin-top:10px; width:100%; min-height:48px; padding:10px 14px; border-radius:12px; cursor:pointer;
+  font-family:inherit; font-size:16px; font-weight:700; color:#fff; background:#1552B0; border:1.5px solid #1552B0;
+}
+.slp-pick:hover{ background:#0F4392; }
+.slp-pick.on{ background:#E8F7EE; color:#14632F; border-color:#7CC796; font-size:14.5px; }
+.slp-pick:disabled{ opacity:.6; cursor:default; }
+.slp-pick:focus-visible,.slp-btn:focus-visible,.slp-all:focus-visible{ outline:3px solid #7FB0F5; outline-offset:2px; }
+.slp-err{ color:#B42318; font-size:13.5px; margin:6px 0 0; }
+
+.slp-sum{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+  background:#EEF5FF; border:1px solid #C7DBF7; border-radius:14px; padding:14px 16px; margin:22px 0 0;
+}
+.slp-sum b{ display:block; color:#0B2549; font-size:15.5px; overflow-wrap:anywhere; }
+.slp-sum div > span{ display:block; color:#33496B; font-size:14px; line-height:1.6; }
+.slp-acts{ display:flex; flex-wrap:wrap; gap:8px; }
+.slp-btn{
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 16px; border-radius:10px;
+  font-family:inherit; font-size:14.5px; font-weight:700; text-decoration:none; cursor:pointer;
+  color:#1552B0; background:#fff; border:1px solid #B9CDE8;
+}
+.slp-line{ color:#fff; background:#067A3D; border-color:#067A3D; }
+.slp-empty{ background:#fff; border:1px solid #DCE5F0; border-radius:16px; padding:32px 22px; text-align:center; }
+.slp-empty b{ display:block; font-size:19px; color:#0B2549; }
+.slp-empty p{ font-size:15px; line-height:1.75; color:#5A7091; margin:8px auto 16px; max-width:520px; }
+.slp-empty .slp-acts{ justify-content:center; }
+.slp-main-btn{ color:#fff; background:#1552B0; border-color:#1552B0; margin:0 0 12px; }
+.slp-all{ display:inline-block; margin-top:16px; padding:8px; color:#1552B0; font-size:14.5px; }
+
+@media (max-width:1023px){ .slp-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:767px){
+  .slp-main{ padding:18px 16px 110px; }
+  .slp-h1{ font-size:22px; }
+  .slp-grid{ grid-template-columns:1fr; gap:20px; }
+  .slp-acts .slp-btn{ flex:1 1 auto; }
+}

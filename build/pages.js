@@ -140,10 +140,11 @@ const CORE_JS = ['lazycss.js', 'attrib.js'];
 //    หน้าในรายการนี้ไม่ได้ทั้งช่องปุ่มบนหัวเว็บ · nj-lang.css · nj-lang.js (header.test.js ล็อก)
 //    portal = ทางเข้าพอร์ทัลลูกค้า · verify = ฟอร์มส่งทรัพย์ให้ตรวจ (เจ้าของสั่งไม่ใส่) · unsubscribe/notify = เปิดด้วยโทเคนอีเมล ·
 //    deal/quote/package-order/room/inspect = เปิดด้วยตั๋ว แสดงใบงาน/ใบเสนอราคา/เอกสารของลูกค้ารายนั้น
+//    shortlist = ลิงก์รวมแปลงที่ทีมส่งให้ลูกค้ารายนั้น (หัวข้อ/ข้อความเขียนถึงตัวเขา)
 //    หน้าใหม่ที่เปิดด้วยตั๋ว/โทเคน หรือแสดงข้อมูลของลูกค้ารายใดรายหนึ่ง ต้องเพิ่มชื่อที่นี่
 const NO_LANG = new Set([
   'portal.html', 'verify.html', 'unsubscribe.html', 'notify.html',
-  'deal.html', 'quote.html', 'package-order.html', 'room.html', 'inspect.html'
+  'deal.html', 'quote.html', 'package-order.html', 'room.html', 'inspect.html', 'shortlist.html'
 ]);
 const LANG_CSS = 'nj-lang.css';
 const LANG_JS = 'nj-lang.js';
