@@ -22,7 +22,7 @@
 
 .slp-sum{
   display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
-  background:#EEF5FF; border:1px solid #C7DBF7; border-radius:14px; padding:14px 16px; margin:0 0 18px;
+  background:#EEF5FF; border:1px solid #C7DBF7; border-radius:14px; padding:14px 16px; margin:22px 0 0;
 }
 .slp-sum b{ display:block; color:#0B2549; font-size:15.5px; overflow-wrap:anywhere; }
 .slp-sum div > span{ display:block; color:#33496B; font-size:14px; line-height:1.6; }
