@@ -135,6 +135,7 @@ function runWanted(search, preset) {
   const add = (name, value, type) => inputs.push({ name, value: type ? value : '', _v: value, type: type || 'text', checked: type === 'radio' && (value === 'rai' || value === 'chanote' || value === 'phone' || value === 'live' || value === 'looking') });
   ['name', 'phone', 'budgetMin', 'budgetMax', 'areaMin', 'areaMax', 'note', 'website'].forEach(n => add(n));
   add('pdpa', 'on', 'checkbox');
+  ['buy', 'rent', ''].forEach(v => add('deal', v, 'radio'));
   ['rai', 'wa'].forEach(v => add('areaUnit', v, 'radio'));
   ['chanote', 'nor3gor', 'any'].forEach(v => add('deedType', v, 'radio'));
   ['road', 'electric', 'water', 'filled', 'community', 'buildable'].forEach(v => add('features', v, 'checkbox'));
@@ -149,6 +150,8 @@ function runWanted(search, preset) {
     id: 'wanted-form', hidden: false,
     elements: new Proxy({}, { get: (_, n) => inputs.find(i => i.name === n && i.type === 'text') || inputs.find(i => i.name === n) }),
     querySelector(sel) {
+      const ck = sel.match(/input\[name="([^"]+)"\]:checked/);
+      if (ck) return inputs.find(i => i.name === ck[1] && i.checked) || null;
       const m = sel.match(/input\[name="([^"]+)"\]\[value="([^"]+)"\]/);
       return m ? inputs.find(i => i.name === m[1] && i._v === m[2]) || null : null;
     },
@@ -157,9 +160,10 @@ function runWanted(search, preset) {
   els['wanted-form'] = form;
   const doc = {
     getElementById: id => id === 'wanted-form' ? form : stub(id),
+    querySelector: sel => form.querySelector(sel),
     addEventListener: (ev, fn) => { handlers[ev] = fn; }
   };
-  const win = {};
+  const win = { addEventListener() {} };
   const ctx = {
     window: win, document: doc, location: { search }, URLSearchParams, Event: function (t) { this.type = t; },
     NJLandForm: { initAddress: () => ({ value: () => ({}) }) }, njTrack() {}, njTrackInternal() {}, NJ_MESSENGER_URL: 'x', console
@@ -179,10 +183,12 @@ ok('เติมเนื้อที่ + หน่วยไร่', val(r, 'ar
 ok('เอกสารสิทธิ์ น.ส.3ก ขึ้นไป', checked(r, 'deedType') === 'nor3gor');
 ok('⭐ สิ่งที่ต้องมี: รับเฉพาะคีย์ที่มีในฟอร์ม (ทิ้ง <img>)', checked(r, 'features') === 'road,water');
 const note = val(r, 'note');
-ok('หมายเหตุประกอบจากคำศัพท์กลาง', /สนใจเช่า/.test(note) && /ประเภททรัพย์: บ้านเดี่ยว/.test(note) && /จำนวนชั้น: 2 ชั้น/.test(note) && /ผังสี: เหลือง/.test(note) && /คำค้น: บางบ่อ/.test(note), note);
+ok('⭐ มาจากประกาศเช่า = เลือก "หาเช่า" + งบเป็นค่าเช่าต่อเดือน', checked(r, 'deal') === 'rent' && /ค่าเช่าต่อเดือน/.test(r.els['wt-budget-label'].textContent));
+ok('หมายเหตุประกอบจากคำศัพท์กลาง', /ประเภททรัพย์: บ้านเดี่ยว/.test(note) && /จำนวนชั้น: 2 ชั้น/.test(note) && /ผังสี: เหลือง/.test(note) && /คำค้น: บางบ่อ/.test(note), note);
 ok('⭐ ไม่เติมชื่อ/เบอร์/ยินยอม แม้มีใน URL', val(r, 'name') === '' && val(r, 'phone') === '' && checked(r, 'pdpa') === '');
 ok('ขึ้นบรรทัดบอกว่าเติมให้แล้ว', r.els['wt-prefill'].hidden === false);
 r = runWanted('?from=listings&zone=__proto__&prop=constructor&floors=9&q=%3Cscript%3Ealert(1)%3C%2Fscript%3E&province=%3Cb%3E');
+ok('ไม่ได้มาจากประกาศเช่า = ไม่เลือกซื้อ/เช่าแทนผู้กรอก', checked(r, 'deal') === '');
 ok('⭐ คีย์แปลกปลอม/สคริปต์ ไม่ถูกเติม', val(r, 'note') === '' && r.els['wt-province1'].value === '');
 r = runWanted('?province=%E0%B8%99%E0%B8%99%E0%B8%97%E0%B8%9A%E0%B8%B8%E0%B8%A3%E0%B8%B5&budgetMax=1');
 ok('ไม่ได้มาจากหน้ารวมประกาศ = ไม่เติมอะไร', (r.els['wt-province1'] || { value: '' }).value === '' && val(r, 'budgetMax') === '');
