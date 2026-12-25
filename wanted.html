@@ -310,6 +310,16 @@
           </div>
         </div>
 
+        <!-- ซื้อหรือเช่า (25 ธ.ค. 69) — ไม่เลือกไว้ล่วงหน้าและไม่บังคับ: ระบบห้ามเดาชนิด (lib/matchalert.js) ไม่เลือก = "ยังไม่ระบุ" ทีมถามตอนโทร -->
+        <div class="cs-field">
+          <span class="cs-label">ต้องการซื้อหรือเช่า</span>
+          <div class="cs-seg cs-seg-auto" role="radiogroup" aria-label="ต้องการซื้อหรือเช่า">
+            <label><input type="radio" name="deal" value="buy"><span>หาซื้อ</span></label>
+            <label><input type="radio" name="deal" value="rent"><span>หาเช่า</span></label>
+            <label><input type="radio" name="deal" value=""><span>ยังไม่แน่ใจ</span></label>
+          </div>
+        </div>
+
         <div class="cs-field">
           <span class="cs-label">ต้องการที่ดินไปทำอะไร</span>
           <div class="cs-seg cs-seg-auto" role="radiogroup" aria-label="วัตถุประสงค์">
@@ -420,7 +430,7 @@
           </div>
 
           <div class="cs-field">
-            <span class="cs-label">งบประมาณ (บาท)</span>
+            <span class="cs-label" id="wt-budget-label">งบประมาณ (บาท)</span>
             <div class="cs-row2">
               <input type="text" name="budgetMin" inputmode="numeric" placeholder="ตั้งแต่">
               <input type="text" name="budgetMax" inputmode="numeric" placeholder="ไม่เกิน">
@@ -454,9 +464,9 @@
           </div>
 
           <div class="cs-field">
-            <span class="cs-label">ความพร้อมในการซื้อ</span>
+            <span class="cs-label">ความพร้อม</span>
             <div class="cs-seg cs-seg-auto" role="radiogroup" aria-label="ความพร้อม">
-              <label><input type="radio" name="timeframe" value="now"><span>พร้อมซื้อทันที</span></label>
+              <label><input type="radio" name="timeframe" value="now"><span>พร้อมทันที</span></label>
               <label><input type="radio" name="timeframe" value="3m"><span>ภายใน 3 เดือน</span></label>
               <label><input type="radio" name="timeframe" value="6m"><span>ภายใน 6 เดือน</span></label>
               <label><input type="radio" name="timeframe" value="year"><span>ภายใน 1 ปี</span></label>
@@ -649,7 +659,7 @@
 <script src="analytics.js?v=1df08884" defer></script>
 <script src="landform.js?v=fb23ea35" defer></script>
 <script src="njform.js?v=3e851f76" defer></script>
-<script src="wanted.js?v=b0013c2d" defer></script>
+<script src="wanted.js?v=110bcab5" defer></script>
 <!-- น้องเอ็นเจชัวร์ (แชท AI) — ต้องมาหลัง analytics.js · listingcard.js · landvocab.js · compare.js และก่อน menu.js -->
 <script src="verified.js?v=b43ef892" defer></script>
 <script src="listingcard.js?v=9914a64e" defer></script>

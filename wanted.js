@@ -118,10 +118,12 @@ function setupAlert() {
     if (!r.ok) return;
     alertOn = true;
     box.hidden = false;
+    syncDeal();
   }).catch(function () { /* ระบบไม่ตอบ = ไม่โชว์ช่อง ฟอร์มยังส่งได้ตามเดิม */ });
 }
 var EMAIL_RE = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[A-Za-z]{2,}$/;
 function alertValues(v) {
+  if (v.deal === 'rent') return null;   // อีเมลแจ้งแปลงมีเฉพาะประกาศขาย (lib/buyeralert.js ข้ามใบหาเช่า)
   if (!alertOn || !$('wt-alert-consent') || !$('wt-alert-consent').checked) return null;
   var email = String($('wt-alert-email').value || '').trim();
   if (!EMAIL_RE.test(email) || email.length > 200) return { err: { field: 'alertEmail', msg: 'กรุณากรอกอีเมลให้ถูกต้อง หรือเอาติ๊ก "ส่งอีเมลแจ้งฉัน" ออก' } };
@@ -135,6 +137,19 @@ function alertDoneText(res) {
   return '';
 }
 
+// ---------- ซื้อหรือเช่า (25 ธ.ค. 69) ----------
+// หาเช่า = งบคือค่าเช่าต่อเดือน (ระบบเทียบกับค่าเช่ารายเดือนของประกาศ) และซ่อนกล่องอีเมลแจ้งแปลง เพราะอีเมลมีเฉพาะประกาศขาย
+function dealValue() {
+  var el = document.querySelector('#wanted-form input[name="deal"]:checked');
+  return el ? el.value : '';
+}
+function syncDeal() {
+  var rent = dealValue() === 'rent';
+  var label = $('wt-budget-label'), box = $('wt-alert');
+  if (label) label.textContent = rent ? 'งบค่าเช่าต่อเดือน (บาท)' : 'งบประมาณ (บาท)';
+  if (box) box.hidden = rent || !alertOn;
+}
+
 function setupForm() {
   var form = $('wanted-form');
   if (!form) return;
@@ -143,6 +158,8 @@ function setupForm() {
 
   setupAreas();
   setupAlert();
+  form.addEventListener('change', function (e) { if (e.target && e.target.name === 'deal') syncDeal(); });
+  window.addEventListener('pageshow', syncDeal);   // กดย้อนกลับ = เบราว์เซอร์เติมตัวเลือกเดิมคืน
 
   // แตะช่องแรก = เริ่มสนใจจริง ใช้เป็นสัญญาณกลางทางให้ Meta เรียนรู้กลุ่มเป้าหมายเร็วขึ้น
   var startedOnce = false;
@@ -161,6 +178,7 @@ function setupForm() {
       name: String(fd.get('name') || '').trim(),
       phone: String(fd.get('phone') || '').trim(),
       contactPref: String(fd.get('contactPref') || 'phone'),
+      deal: String(fd.get('deal') || ''),   // '' = ยังไม่ระบุ — ห้ามเดาแทนผู้กรอก
       purpose: String(fd.get('purpose') || 'other'),
       timeframe: String(fd.get('timeframe') || 'looking'),
       deedType: String(fd.get('deedType') || 'any'),
@@ -231,7 +249,7 @@ function setupForm() {
 //    · ใส่ลงช่องด้วย .value / .checked เท่านั้น ไม่ประกอบเป็น HTML
 //    · ⛔ ไม่เติมช่องข้อมูลส่วนบุคคล (ชื่อ · เบอร์ · ยินยอม) เด็ดขาด — ผู้ใช้กรอกเองทุกครั้ง
 //    · ไม่ทับสิ่งที่ผู้ใช้พิมพ์ไว้แล้ว (เบราว์เซอร์เติมค่าเดิมคืนตอนกดย้อนกลับ)
-// ช่องที่หน้านี้ไม่มี (ผังสี · ประเภททรัพย์ · ชั้น · เช่า · คำค้น) ประกอบเป็นข้อความในช่องหมายเหตุ จากคำศัพท์กลาง
+// ช่องที่หน้านี้ไม่มี (ผังสี · ประเภททรัพย์ · ชั้น · คำค้น) ประกอบเป็นข้อความในช่องหมายเหตุ จากคำศัพท์กลาง
 // ⚠️ เรียกตอน DOMContentLoaded — landvocab.js โหลด *หลัง* ไฟล์นี้ (ลำดับเดิมของหน้า ห้ามสลับเพื่อเรื่องนี้)
 var WT_FLOORS = { '1': 'ชั้นเดียว', '2': '2 ชั้น', '3+': '3 ชั้นขึ้นไป' };
 function prefillFromListings() {
@@ -275,8 +293,10 @@ function prefillFromListings() {
     if (el) { el.checked = true; did = true; }
   });
 
+  var rEl = q.get('deal') === 'rent' && !form.querySelector('input[name="deal"]:checked') && form.querySelector('input[name="deal"][value="rent"]');
+  if (rEl) { rEl.checked = true; did = true; syncDeal(); }
+
   var extra = [];
-  if (q.get('deal') === 'rent') extra.push('สนใจเช่า');
   var prop = q.get('prop');
   if (prop === 'any_building') extra.push('ประเภททรัพย์: มีสิ่งปลูกสร้าง');
   else if (prop && V.PROPERTY_TH && Object.prototype.hasOwnProperty.call(V.PROPERTY_TH, prop)) extra.push('ประเภททรัพย์: ' + V.PROPERTY_TH[prop]);
