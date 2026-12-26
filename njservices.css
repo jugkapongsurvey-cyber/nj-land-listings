@@ -54,12 +54,19 @@
 .njsv-field{ display:grid; gap:5px; }
 .njsv-field > span{ font-size:12.5px; font-weight:600; color:var(--njsv-sub); }
 .njsv-field > span i{ font-style:normal; font-weight:400; }
-.njsv-field input, .njsv-field textarea{
+.njsv-field input, .njsv-field textarea, .njsv-field select{
   width:100%; box-sizing:border-box; font-family:inherit; font-size:15px; color:var(--njsv-ink);
   background:var(--njsv-soft); border:1px solid var(--njsv-line); border-radius:10px; padding:11px 13px;
 }
 .njsv-field textarea{ resize:vertical; line-height:1.6; }
-.njsv-field input:focus, .njsv-field textarea:focus{ outline:2px solid var(--njsv-accent); outline-offset:-1px; background:#fff; }
+.njsv-field input:focus, .njsv-field textarea:focus, .njsv-field select:focus{ outline:2px solid var(--njsv-accent); outline-offset:-1px; background:#fff; }
+.njsv-visit{ margin:0; min-width:0; border:1px solid var(--njsv-line); border-radius:10px; padding:8px 12px 10px; }
+.njsv-visit legend{ padding:0 4px; font-size:13px; font-weight:700; color:var(--njsv-ink); }
+.njsv-visit legend i{ font-style:normal; font-weight:400; color:var(--njsv-sub); }
+.njsv-visit-row{ display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:8px; }
+.njsv-visit .njsv-field input, .njsv-visit .njsv-field select{ min-width:0; min-height:46px; padding:9px 10px; }
+.njsv-visit-row > :not(.njsv-field){ grid-column:1/-1; }
+.njsv-visit .njsv-hint{ margin:7px 0 0; }
 .njsv-hint{ font-style:normal; font-size:12px; line-height:1.6; color:var(--njsv-sub); }
 .njsv-row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 @media (max-width:560px){ .njsv-row2{ grid-template-columns:1fr; } }

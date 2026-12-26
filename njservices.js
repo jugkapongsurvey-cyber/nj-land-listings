@@ -223,6 +223,7 @@
         '</div>' +
         '<label class="njsv-field"><span>ข้อความถึงทีมงาน <i>(ไม่บังคับ)</i></span>' +
           '<textarea data-njsv="note" rows="2" placeholder="เช่น สะดวกดูที่วันเสาร์นี้ช่วงเช้า"></textarea></label>' +
+        '<div data-njsv-visit hidden></div>' +
         '<details class="njsv-more">' +
           '<summary>ซื้อแล้วอยากให้ทีมดูแลต่อ? <i>(ไม่บังคับ)</i></summary>' +
           '<div class="njsv-fieldset">' + checklistHtml({ compact: true }) + '</div>' +
@@ -234,6 +235,38 @@
         '<p class="njsv-pdpa">กดส่ง = ยินยอมให้ บริษัท เอ็นเจ แอนด์ คอนซัลติ้ง จำกัด ใช้ข้อมูลนี้ติดต่อกลับเรื่องที่ดินและบริการที่เลือกเท่านั้น</p>' +
       '</div>' +
     '</form>';
+  }
+
+  // ---------- วันเวลาที่อยากเข้าชม (26 ธ.ค. 69 · คู่กับ lib/visitreq.js ของระบบ) ----------
+  // ⛔ เป็น "คำขอ" จนกว่าทีมยืนยัน — ห้ามใช้ถ้อยคำที่อ่านแล้วเข้าใจว่านัดสำเร็จ
+  // ⚠️ ช่วงวันและรายการเวลามาจาก GET /api/public/visit-options เท่านั้น ห้ามเก็บสำเนากฎไว้ที่นี่
+  //    ปิดสวิตช์ / โหลดไม่ได้ = ไม่มีช่องนี้ ฟอร์มทำงานแบบเดิมทุกอย่าง
+  function visitHtml(o) {
+    return '<fieldset class="njsv-visit"><legend>วันเวลาที่อยากเข้าชม <i>(ไม่บังคับ)</i></legend><div class="njsv-visit-row">' +
+      '<label class="njsv-field"><span>วันที่</span><input type="date" data-njsv="visitDate" min="' + esc(o.min) + '" max="' + esc(o.max) + '"></label>' +
+      '<label class="njsv-field"><span>เวลา</span><select data-njsv="visitTime"><option value="">เลือกเวลา</option>' +
+        o.times.map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + ' น.</option>'; }).join('') + '</select></label></div>' +
+      '<p class="njsv-hint">เป็นคำขอ ยังไม่ใช่นัดหมาย ทีมงานจะติดต่อเพื่อยืนยันหรือเสนอเวลาใหม่</p></fieldset>';
+  }
+  // วันเวลาที่กรอก → null (ไม่ได้กรอก) · {value} · {sel, text} (ให้แก้ก่อนส่ง) · now = มิลลิวินาที
+  function visitCheck(o, date, time, now) {
+    if (!date && !time) return null;
+    if (!date) return { sel: '[data-njsv="visitDate"]', text: 'เลือกวันที่อยากเข้าชม หรือเว้นว่างทั้งวันและเวลา' };
+    if (!time) return { sel: '[data-njsv="visitTime"]', text: 'เลือกเวลาที่อยากเข้าชม หรือเว้นว่างทั้งวันและเวลา' };
+    if (date < o.min || Date.parse(date + 'T' + time + ':00+07:00') <= now) return { sel: '[data-njsv="visitDate"]', text: 'วันเวลาที่เลือกผ่านไปแล้ว เลือกวันหรือเวลาอื่น' };
+    if (date > o.max) return { sel: '[data-njsv="visitDate"]', text: 'เลือกวันที่ไม่เกิน ' + visitDay(o.max) };
+    return { value: { date: date, time: time } };
+  }
+  function visitDay(iso) {
+    var p = String(iso).split('-');
+    return Number(p[2]) + ' ' + ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][Number(p[1]) - 1] + ' ' + (Number(p[0]) + 543);
+  }
+  // หลังส่งสำเร็จ — sent = ส่งวันเวลาไปไหม · v = คำตอบของเซิร์ฟเวอร์ (ระบบรุ่นเก่าไม่มีช่องนี้ = ถือว่าไม่ได้บันทึก)
+  function visitDone(sent, v) {
+    if (!sent) return '';
+    return '<span class="njsv-visit-done">' + (v && v.ok
+      ? 'รับคำขอเข้าชมวันที่ <b>' + esc(visitDay(v.date)) + ' เวลา ' + esc(v.time) + ' น.</b> แล้ว — ยังไม่ใช่นัดหมาย ทีมงานจะติดต่อเพื่อยืนยันหรือเสนอเวลาใหม่'
+      : 'วันเวลาที่อยากเข้าชมยังไม่ถูกบันทึก — ทีมงานจะสอบถามอีกครั้งตอนติดต่อกลับ') + '</span>';
   }
 
   // ---------- ทำเนียบบริษัทพันธมิตร (เจ้าของกิจการอนุมัติ 25 ก.ย. 2569) ----------
@@ -339,6 +372,15 @@
       });
       renderPps();
     });
+    var visitOpt = null, visitHost = form.querySelector('[data-njsv-visit]');
+    if (visitHost) {
+      fetch(base + '/api/public/visit-options').then(function (r) { return r.ok ? r.json() : null; }).then(function (o) {
+        if (!o || !o.on || !o.min || !o.max || !Array.isArray(o.times) || !o.times.length) return;
+        visitHost.innerHTML = visitHtml(o);
+        visitHost.hidden = false;
+        visitOpt = o;
+      }).catch(function () {});
+    }
     form.addEventListener('change', function (e) {
       var t = e.target;
       if (t && t.type === 'checkbox') { renderPps(); return; }
@@ -404,6 +446,9 @@
       }
       if (!body.name) { bad('[data-njsv="name"]', 'กรุณากรอกชื่อผู้ติดต่อ'); return; }
       if (body.phone.replace(/\D/g, '').length < 9) { bad('[data-njsv="phone"]', 'กรุณากรอกเบอร์โทรให้ครบ'); return; }
+      var visit = visitOpt ? visitCheck(visitOpt, get('visitDate'), get('visitTime'), Date.now()) : null;
+      if (visit && visit.text) { bad(visit.sel, visit.text); return; }
+      if (visit) body.visit = visit.value;
       if (errs) errs.clear();
       if ((opt.condo || opt.inspect) && !services.length) {
         say('bad', 'ติ๊กสิ่งที่อยากให้ตรวจอย่างน้อย 1 รายการ');
@@ -435,6 +480,7 @@
           '<span>ทีมงานจะติดต่อกลับภายใน 1 วันทำการ' +
             (d && d.listingId ? ' — อ้างอิงแปลง <b>' + esc(d.listingId) + '</b>' : '') +
             (d && d.id ? ' · เลขที่เรื่อง <b>' + esc(d.id) + '</b>' : '') + '</span>' +
+          visitDone(!!body.visit, d && d.visit) +
           // รหัสอ้างอิงพันธมิตร — ผู้ซื้อแจ้งรหัสนี้กับบริษัทเพื่อยืนยันว่ามาจากที่ดินชัวร์ (ราคาเท่าติดต่อเอง)
           ((d && d.refs && d.refs.length) ? '<span class="njsv-refs">' + d.refs.map(function (x) {
             return '<span>' + esc(thOf(x.service)) + ': ' + (x.mode === 'pick' ? esc(x.partnerName) : 'ทีมงานเลือกบริษัทให้') +
