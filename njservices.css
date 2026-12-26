@@ -65,6 +65,7 @@
 .njsv-visit legend i{ font-style:normal; font-weight:400; color:var(--njsv-sub); }
 .njsv-visit-row{ display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:8px; }
 .njsv-visit .njsv-field input, .njsv-visit .njsv-field select{ min-width:0; min-height:46px; padding:9px 10px; }
+.njsv-visit-row > :not(.njsv-field){ grid-column:1/-1; }
 .njsv-visit .njsv-hint{ margin:7px 0 0; }
 .njsv-hint{ font-style:normal; font-size:12px; line-height:1.6; color:var(--njsv-sub); }
 .njsv-row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
