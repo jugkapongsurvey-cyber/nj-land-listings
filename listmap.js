@@ -220,9 +220,10 @@
         var changed = sig !== st.sig;
         st.items = items; st.sig = sig;
         var missing = (list || []).length - items.length;
+        var locHid = (list || []).some(function (x) { return (x.hidden || []).indexOf('location') >= 0; });
         var note = !(list || []).length ? 'ไม่มีแปลงตรงเงื่อนไขให้แสดงบนแผนที่'
           : 'แสดงบนแผนที่ ' + items.length + ' จาก ' + list.length + ' แปลง' +
-            (missing > 0 ? ' · อีก ' + missing + ' แปลงทีมงานยังไม่ได้ปักหมุด — ' : '');
+            (missing > 0 ? ' · อีก ' + missing + (locHid ? ' แปลงไม่มีหมุดบนแผนที่ (บางแปลงสอบถามตำแหน่งกับทีมงาน) — ' : ' แปลงทีมงานยังไม่ได้ปักหมุด — ') : '');
         noteEl.innerHTML = esc(note) + (missing > 0 ? '<button type="button" class="lm-tolist" data-lm-list>ดูในมุมมองรายการ</button>' : '');
         if (st.active && !items.some(function (x) { return x.id === st.active; })) closePop();
         if (!items.length) { tiles.innerHTML = ''; pinsEl.innerHTML = ''; return; }

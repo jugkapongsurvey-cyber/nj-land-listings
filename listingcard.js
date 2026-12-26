@@ -167,7 +167,9 @@
       featured: item.featured === true,
       // รายละเอียดจากเจ้าของ (specs) + วันที่ประกาศ — ใช้จับคู่ "ประกาศอื่นในโครงการนี้" ของห้องชุดและบรรทัด "ประกาศเมื่อ" · ไม่มี = null/ว่าง
       specs: item.specs && typeof item.specs === 'object' ? item.specs : null,
-      listedAt: typeof item.listedAt === 'string' ? item.listedAt : ''
+      listedAt: typeof item.listedAt === 'string' ? item.listedAt : '',
+      // ช่องที่ทีมเลือกไม่เผยบนเว็บ (ค่าถูกตัดที่เซิร์ฟเวอร์แล้ว) — ใช้เลือกถ้อยคำเท่านั้น
+      hidden: Array.isArray(item.hidden) ? item.hidden : []
     };
   }
 
