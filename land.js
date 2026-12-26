@@ -689,7 +689,9 @@
     if(!isFinite(la)||!isFinite(ln)||L.pinLat==null||L.pinLng==null) return null;
     return [la,ln];
   }
-  function mapHtml(L){
+  // locHidden = ทีมเลือกไม่เผยตำแหน่งแน่นอน (API ส่ง hidden มา · ระบบ sw v362) — ไม่มีหมุดมาด้วยอยู่แล้ว เปลี่ยนแค่ถ้อยคำ
+  function locHidden(l){ return !!(l&&Array.isArray(l.hidden)&&l.hidden.indexOf('location')>=0); }
+  function mapHtml(L,approx){
     var pin=pinOf(L);
     if(!pin && !L.locality) return '';
     var src,head,note;
@@ -700,7 +702,7 @@
            'ทักไลน์เพื่อนัดดูที่จริงกับทีมงานได้';
     }else{
       src='https://www.google.com/maps?q='+encodeURIComponent(L.locality+' ประเทศไทย')+'&z=14&output=embed';
-      head='📍 ทำเลโดยประมาณ';
+      head=approx?'📍 ตำแหน่งโดยประมาณ':'📍 ทำเลโดยประมาณ';
       note='ตำแหน่งบนแผนที่เป็นค่าประมาณระดับพื้นที่เท่านั้น ไม่ใช่พิกัดจุดแปลงที่แน่นอน — ทักไลน์เพื่อขอนัดดูที่จริงกับทีมงาน';
     }
     return '<section class="ld-map">'+
@@ -1407,9 +1409,9 @@
             // ⚠️ `l.score` / `l.purposes` อยู่ระดับบนสุดของประกาศ **ไม่ได้อยู่ใน l.land**
             (window.NJScore?NJScore.panelHtml(l.score):'')+
             (window.NJPurpose?NJPurpose.panelHtml(l.purposes):'')+
-            (window.NJParcelMap?NJParcelMap.mapHtml(L.plot):''))+
+            (window.NJParcelMap?NJParcelMap.mapHtml(L.plot,locHidden(l)):''))+
           secHtml('ld-s-condo','ผลตรวจเฉพาะห้องชุด', condoChecksHtml(l))+
-          secHtml('ld-s-loc','ทำเลที่ตั้ง', mapHtml(L)+nearbyHtml(L))+
+          secHtml('ld-s-loc','ทำเลที่ตั้ง', mapHtml(L,locHidden(l))+nearbyHtml(L))+
           // ราคาเทียบเคียงเป็นราคาขายต่อ ตร.ว. — ไม่แสดงกับประกาศเช่า (คนละหน่วยกับค่าเช่ารายเดือน)
           (isRent(l) ? '' : secHtml('ld-s-comps','ราคาเทียบเคียงในย่านนี้', compsHtml(priceComps)))+
           (photos.length>1 ? secHtml('ld-s-photos','รูปภาพทั้งหมด ('+photos.length+')',
