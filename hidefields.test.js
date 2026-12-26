@@ -43,5 +43,7 @@ ok('หน้าแปลง: แปลงที่ไม่มีหมุด�
 ok('หน้าแปลงส่งสถานะซ่อนให้แผนที่ทั้งสองจุด', /NJParcelMap\.mapHtml\(L\.plot,locHidden\(l\)\)/.test(src) && /mapHtml\(L,locHidden\(l\)\)/.test(src));
 ok('หน้าสแตติก: ใส่ราคาเฉพาะเมื่อมากกว่า 0', !/add\('ราคา'/.test(read('build/properties.js').split('\n').filter(l => !/> 0/.test(l)).join('\n')) && /if \(Number\(l\.estValue\) > 0\) \{\s*\n\s*out\.offers/.test(read('build/properties.js').replace(/\r/g, '')));
 
+ok('หน้ารวมแผนที่: ไม่บอกว่า "ยังไม่ได้ปักหมุด" เมื่อทีมเลือกซ่อนตำแหน่ง', NJL.normalize(sell, 0).hidden.join() === 'price,location' && NJL.normalize({ id: 'x' }, 0).hidden.length === 0 && /locHid \? ' แปลงไม่มีหมุดบนแผนที่/.test(read('listmap.js')));
+
 console.log('\nผ่าน ' + pass + ' · ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);
