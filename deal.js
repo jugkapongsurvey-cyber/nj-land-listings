@@ -75,6 +75,27 @@
     '</li>';
   }
 
+  /* ---------- เตรียมโอน (28 ธ.ค. 69 · ช่อง transfer จาก lib/partyview.js ของระบบ) ----------
+     ระบบส่งมาเฉพาะวันที่กับรายการของฝ่ายผู้ซื้อ · ไม่มีช่องนี้ (ระบบรุ่นเก่า สวิตช์ปิด ไม่มีแฟ้ม) = ไม่วาดอะไรเลย
+     ⚠️ ห้ามคิดใกล้/เลยกำหนดเอง ห้ามเดาแทนช่องว่าง (กติกาข้อ 4) */
+  function transferHtml(t) {
+    if (!t) return '';
+    var list = t.items || [], n = list.filter(function (i) { return i.done; }).length;
+    function row(th, v) { return '<div><dt>' + th + '</dt><dd>' + (esc(thaiDate(v)) || 'ยังไม่ได้ระบุ') + '</dd></div>'; }
+    return '<section class="dl-tr" aria-labelledby="dl-tr-h">' +
+      '<h2 id="dl-tr-h">เตรียมโอนกรรมสิทธิ์</h2>' +
+      '<dl>' + row('วันนัดโอน', t.apptDate) + row('วันครบกำหนดโอน', t.byDate) + '</dl>' +
+      (list.length
+        ? '<h3>รายการฝั่งผู้ซื้อ เรียบร้อย ' + n + ' จาก ' + list.length + '</h3><ul>' + list.map(function (i) {
+            return '<li' + (i.done ? ' class="is-done"' : '') + '><span>' + esc(i.label) + '</span><b>' +
+              (i.done ? '✓ เรียบร้อย' : 'ยังไม่เรียบร้อย') + '</b></li>';
+          }).join('') + '</ul>'
+        : '') +
+      '<p>เป็นรายการทั่วไป บางข้ออาจไม่ต้องใช้กับกรณีของคุณ ' +
+        'กรุณายืนยันเอกสารที่ต้องใช้กับสำนักงานที่ดินหรือทีมงานก่อนวันโอน</p>' +
+    '</section>';
+  }
+
   function pageHtml(dl) {
     // เซิร์ฟเวอร์ส่งขั้นมาครบอยู่แล้ว · ใบเก่าที่ขั้นไม่ครบให้เติมขั้นที่ขาดเป็น "ยังไม่ถึง"
     var byKey = {};
@@ -107,6 +128,7 @@
         '<p class="dl-count">ผ่านไปแล้ว ' + doneN + ' จาก ' + totalN + ' ขั้น' +
           (dl.updatedAt ? ' · อัปเดตล่าสุด ' + esc(thaiDate(dl.updatedAt)) : '') + '</p>' +
       '</div>' +
+      transferHtml(dl.transfer) +
       '<ol class="dl-steps">' + steps.map(stepHtml).join('') + '</ol>' +
       '<p class="dl-foot">ทุกขั้นบันทึกตามที่เกิดขึ้นจริง ขั้นที่ยังว่างคือยังไม่ถึงคิว ไม่ใช่ตกหล่น ' +
         'มีอะไรไม่ตรงกับที่คุยกันไว้ ทักทีมงานได้เลย</p>' +
