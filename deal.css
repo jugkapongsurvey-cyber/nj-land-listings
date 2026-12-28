@@ -34,6 +34,21 @@
 .dl-bar span{display:block;height:100%;background:var(--green);border-radius:4px}
 .dl-count{font-size:12.5px;color:var(--muted);margin:7px 0 0}
 
+/* ---------- เตรียมโอน ---------- */
+.dl-tr{border:1px solid var(--border);border-radius:12px;padding:14px 15px;margin-top:16px}
+.dl-tr h2{font-size:15.5px;color:var(--navy);margin:0 0 6px}
+.dl-tr h3{font-size:13.5px;color:var(--ink);margin:10px 0 2px}
+.dl-tr dl{margin:0}
+.dl-tr dl div,.dl-tr li{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:6px 0;font-size:13.5px;line-height:1.5}
+.dl-tr dt{color:var(--sub)}
+.dl-tr dd{margin:0;font-weight:700;color:var(--ink);text-align:right}
+.dl-tr ul{list-style:none;margin:0;padding:0}
+.dl-tr li{border-top:1px solid var(--border);color:var(--ink)}
+.dl-tr li span{min-width:0;overflow-wrap:anywhere}
+.dl-tr li b{flex:none;font-size:12.5px;font-weight:600;color:var(--sub)}
+.dl-tr li.is-done b{color:var(--green)}
+.dl-tr p{font-size:12.5px;color:var(--sub);line-height:1.7;margin:10px 0 0}
+
 /* ---------- เส้นทาง 11 ขั้น ---------- */
 .dl-steps{list-style:none;margin:20px 0 0;padding:0}
 .dl-step{display:flex;gap:12px;padding:0 0 18px;position:relative}
